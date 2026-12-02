@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { publicSeo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -89,12 +90,13 @@ function Tools() {
 const slug = (t: string) => ({ "🎯 Savings goal": "savings-goal", "🏦 Compare two loans": "loan-compare", "📉 Inflation impact": "inflation", "⚖️ Net worth": "net-worth", "🥧 50/30/20 budget": "budget-503020", "⏱️ Hourly to yearly": "hourly-pay", "🛟 Emergency fund": "emergency-fund", "🧾 Debt payoff planner": "debt-payoff", "📅 Monthly cash-flow calendar": "cash-flow" } as Record<string, string>)[t];
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <section id={slug(title)} className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-card p-4 sm:p-5">
       <h2 className="font-display text-xl font-bold sm:text-lg">{title}</h2>
       <div className="mt-3 space-y-3">{children}</div>
     </section>
-  );
+  ));
 }
 
 function Field({

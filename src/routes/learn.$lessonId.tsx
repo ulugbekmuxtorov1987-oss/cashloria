@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AppShell, Disclaimer } from "@/components/finly/AppShell";
@@ -254,9 +255,10 @@ function QuestionCard({
   onChange: (v: string) => void;
   onCheck: () => void;
 }) {
+  const { localize } = useI18n();
   const correct = checked && isCorrect(question, value);
 
-  return (
+  return localize((
     <div className="mt-3 rounded-2xl border border-border bg-card p-5">
       <p className="font-semibold">{question.prompt}</p>
 
@@ -264,7 +266,7 @@ function QuestionCard({
         <div className="mt-3 grid gap-2">
           {question.options.map((opt, i) => {
             const selected = value === String(i);
-            return (
+            return localize((
               <Button
                 key={opt}
                 disabled={checked}
@@ -277,7 +279,7 @@ function QuestionCard({
               >
                 {opt}
               </Button>
-            );
+            ));
           })}
         </div>
       ) : (
@@ -307,5 +309,5 @@ function QuestionCard({
         </p>
       )}
     </div>
-  );
+  ));
 }

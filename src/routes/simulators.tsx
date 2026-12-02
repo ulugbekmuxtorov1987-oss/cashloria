@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { publicSeo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -57,12 +58,13 @@ function Simulators() {
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <section className="rounded-2xl border border-border bg-card p-5">
       <h2 className="font-display text-lg font-bold">{title}</h2>
       <div className="mt-3 space-y-3">{children}</div>
     </section>
-  );
+  ));
 }
 
 function Field({

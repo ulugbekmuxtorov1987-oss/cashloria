@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -45,6 +46,7 @@ const THEMES: { value: Theme; label: string; emoji: string }[] = [
 ];
 
 function SettingsPage() {
+  const { localize, t } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useSession();
@@ -61,12 +63,12 @@ function SettingsPage() {
   async function changePassword(e: React.FormEvent) {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      toast.error("New passwords don't match");
+      toast.error(t("New passwords don't match"));
       return;
     }
     const email = user?.email ?? profile?.email;
     if (!email) {
-      toast.error("No email on this account");
+      toast.error(t("No email on this account"));
       return;
     }
     setBusy(true);
@@ -77,17 +79,17 @@ function SettingsPage() {
         password: currentPassword,
       });
       if (verifyError) {
-        toast.error("Current password is incorrect");
+        toast.error(t("Current password is incorrect"));
         return;
       }
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      toast.success("Password updated");
+      toast.success(t("Password updated"));
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update password");
+      toast.error(t(err instanceof Error ? err.message : "Could not update password"));
     } finally {
       setBusy(false);
     }
@@ -99,8 +101,8 @@ function SettingsPage() {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
-    if (error) toast.error(error.message);
-    else toast.success("Password reset link sent to your email.");
+    if (error) toast.error(t(error.message));
+    else toast.success(t("Password reset link sent to your email."));
   }
 
   async function signOut() {
@@ -117,16 +119,16 @@ function SettingsPage() {
       await queryClient.cancelQueries();
       queryClient.clear();
       await supabase.auth.signOut();
-      toast.success("Your account has been deleted.");
+      toast.success(t("Your account has been deleted."));
       navigate({ to: "/", replace: true });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not delete account");
+      toast.error(t(err instanceof Error ? err.message : "Could not delete account"));
     } finally {
       setDeleting(false);
     }
   }
 
-  return (
+  return localize((
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6">
         <header>
@@ -270,5 +272,5 @@ function SettingsPage() {
         </section>
       </div>
     </AppShell>
-  );
+  ));
 }

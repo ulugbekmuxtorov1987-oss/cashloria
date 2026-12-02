@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPasswordPage() {
+  const { localize, t } = useI18n();
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
   const [password, setPassword] = useState("");
@@ -43,23 +45,23 @@ function ResetPasswordPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (password !== confirm) {
-      toast.error("Passwords don't match");
+      toast.error(t("Passwords don't match"));
       return;
     }
     setBusy(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      toast.success("Password updated — you're signed in.");
+      toast.success(t("Password updated — you're signed in."));
       navigate({ to: "/profile", replace: true });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update password");
+      toast.error(t(err instanceof Error ? err.message : "Could not update password"));
     } finally {
       setBusy(false);
     }
   }
 
-  return (
+  return localize((
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6">
         <Link to="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground">
@@ -87,5 +89,5 @@ function ResetPasswordPage() {
         </form>
       </div>
     </main>
-  );
+  ));
 }

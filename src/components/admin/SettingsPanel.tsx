@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +29,7 @@ type Settings = {
 };
 
 export function SettingsPanel() {
+  const { localize, t } = useI18n();
   const queryClient = useQueryClient();
   const [s, setS] = useState<Settings | null>(null);
   const [saving, setSaving] = useState(false);
@@ -45,7 +47,7 @@ export function SettingsPanel() {
         instagram_url: data.instagram_url ?? "",
         telegram_url: data.telegram_url ?? "",
         extra_links: Array.isArray(data.extra_links) ? (data.extra_links as { label: string; url: string }[]) : [],
-        default_language: data.default_language ?? "en",
+        default_language: data.default_language === "ru" ? "ru" : "en",
         seo_title: data.seo_title ?? "",
         seo_description: data.seo_description ?? "",
         logo_url: data.logo_url,
@@ -60,7 +62,7 @@ export function SettingsPanel() {
     };
   }, []);
 
-  if (!s) return <p className="text-sm text-muted-foreground">Loading settings…</p>;
+  if (!s) return localize(<p className="text-sm text-muted-foreground">Loading settings…</p>);
 
   function set<K extends keyof Settings>(key: K, value: Settings[K]) {
     setS((prev) => (prev ? { ...prev, [key]: value } : prev));
@@ -75,12 +77,12 @@ export function SettingsPanel() {
     ];
     for (const { field, value } of urls) {
       if (value.trim() && !safeHttpUrl(value)) {
-        toast.error(`${field} must start with http:// or https://`);
+        toast.error(t(`${field} must start with http:// or https://`));
         return;
       }
     }
     if (s.contact_email.trim() && !safeEmail(s.contact_email)) {
-      toast.error("Contact email must be a valid email address (max 254 characters)");
+      toast.error(t("Contact email must be a valid email address (max 254 characters)"));
       return;
     }
     setSaving(true);
@@ -106,14 +108,14 @@ export function SettingsPanel() {
       .eq("id", 1);
     setSaving(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(t(error.message));
       return;
     }
-    toast.success("Website settings saved");
+    toast.success(t("Website settings saved"));
     void queryClient.invalidateQueries({ queryKey: ["site-settings"] });
   }
 
-  return (
+  return localize((
     <div className="space-y-6">
       <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
         <h3 className="font-display text-lg font-bold">Basics</h3>
@@ -134,7 +136,6 @@ export function SettingsPanel() {
               onChange={(e) => set("default_language", e.target.value)}
             >
               <option value="en">English</option>
-              <option value="uz">Oʻzbekcha</option>
               <option value="ru">Русский</option>
             </select>
           </Field>
@@ -223,7 +224,7 @@ export function SettingsPanel() {
         {saving ? "Saving…" : "Save settings"}
       </Button>
     </div>
-  );
+  ));
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

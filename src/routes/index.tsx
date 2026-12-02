@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { publicSeo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell, Disclaimer } from "@/components/finly/AppShell";
@@ -267,5 +268,6 @@ function Index() {
   );
 }
 function Stat({label,value}:{label:string;value:string}) {
-  return <div className="min-w-0 px-3 py-2 first:pl-0 sm:px-5"><p className="section-label">{label}</p><p className="mt-2 font-display text-xl font-bold sm:text-2xl">{value}</p></div>;
+  const { localize } = useI18n();
+  return localize(<div className="min-w-0 px-3 py-2 first:pl-0 sm:px-5"><p className="section-label">{label}</p><p className="mt-2 font-display text-xl font-bold sm:text-2xl">{value}</p></div>);
 }

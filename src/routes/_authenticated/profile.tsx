@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfilePage() {
+  const { localize, t } = useI18n();
   const { user } = useSession();
   const profileQuery = useProfile(user?.id);
   const updateProfile = useUpdateProfile(user?.id);
@@ -49,9 +51,9 @@ function ProfilePage() {
   async function saveName() {
     try {
       await updateProfile.mutateAsync({ full_name: name.trim() || null });
-      toast.success("Display name updated");
+      toast.success(t("Display name updated"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save your name");
+      toast.error(t(err instanceof Error ? err.message : "Could not save your name"));
     }
   }
 
@@ -63,9 +65,9 @@ function ProfilePage() {
     try {
       const path = await uploadAvatar(user.id, file);
       await updateProfile.mutateAsync({ avatar_url: path });
-      toast.success("Avatar updated");
+      toast.success(t("Avatar updated"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed");
+      toast.error(t(err instanceof Error ? err.message : "Upload failed"));
     } finally {
       setUploading(false);
     }
@@ -74,15 +76,15 @@ function ProfilePage() {
   async function removeAvatar() {
     try {
       await updateProfile.mutateAsync({ avatar_url: null });
-      toast.success("Avatar removed");
+      toast.success(t("Avatar removed"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not remove avatar");
+      toast.error(t(err instanceof Error ? err.message : "Could not remove avatar"));
     }
   }
 
   const earned = ACHIEVEMENTS.filter((a) => state.achievements.includes(a.id));
 
-  return (
+  return localize((
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6">
         <header>
@@ -178,5 +180,5 @@ function ProfilePage() {
         <Disclaimer />
       </div>
     </AppShell>
-  );
+  ));
 }

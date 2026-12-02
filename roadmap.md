@@ -20,3 +20,8 @@
 - Site settings not applied to public site
 - Streak uses UTC date; repeat-lesson "+XP" toast; XP can go negative
 - Theme flash, hydration flash, PWA, SEO canonical/og:image
+
+## Current — Full Russian interface
+- [ ] Translate public navigation, homepage, guides, learning controls, tools and simulators.
+- [ ] Translate account, settings, backup and admin controls and messages; preserve English and all stored identifiers.
+- [ ] Verify language switching, persistence, calculator interactions and mobile layouts.

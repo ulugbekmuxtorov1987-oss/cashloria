@@ -1,3 +1,4 @@
+import { I18nProvider, useI18n } from "@/lib/finly/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -18,7 +19,8 @@ import { trackPageView } from "@/lib/analytics";
 import { ThemeProvider } from "@/lib/theme";
 
 function NotFoundComponent() {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <BrandMark size={48} className="mx-auto mb-6" />
@@ -37,17 +39,18 @@ function NotFoundComponent() {
         </div>
       </div>
     </div>
-  );
+  ));
 }
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
+  const { localize } = useI18n();
   console.error(error);
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
-  return (
+  return localize((
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <BrandMark size={48} className="mx-auto mb-6" />
@@ -76,7 +79,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
         </div>
       </div>
     </div>
-  );
+  ));
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -102,11 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Learn budgeting, saving, credit and investing through short interactive lessons, quizzes and hands-on money simulators, with progress tracking and XP streaks.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://cashloria.lovable.app/og-image.png" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://cashloria.lovable.app/og-image.png" },
       { name: "theme-color", content: "#102F29" },
     ],
     links: [
@@ -162,8 +161,10 @@ function RootComponent() {
       <ThemeProvider>
         <ProgressProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-          <Toaster />
+          <I18nProvider>
+            <Outlet />
+            <Toaster />
+          </I18nProvider>
         </ProgressProvider>
       </ThemeProvider>
     </QueryClientProvider>

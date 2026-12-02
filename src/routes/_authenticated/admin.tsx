@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { createFileRoute, useNavigate, Link, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -56,6 +57,7 @@ function topCounts(rows: { key: string }[], limit = 5) {
 }
 
 function AdminPage() {
+  const { localize, t } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
@@ -144,23 +146,23 @@ function AdminPage() {
   }
 
   async function remove(id: string) {
-    if (!window.confirm("Delete this lesson and its quiz and sources?")) return;
+    if (!window.confirm(t("Delete this lesson and its quiz and sources?"))) return;
     const { error } = await supabase.from("lessons").delete().eq("id", id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t(error.message));
       return;
     }
-    toast.success("Lesson deleted");
+    toast.success(t("Lesson deleted"));
     if (selected === id) setSelected(null);
     void queryClient.invalidateQueries({ queryKey: ["admin-lessons"] });
   }
 
   if (roleQuery.isLoading) {
-    return <Centered>Checking your access…</Centered>;
+    return localize(<Centered>Checking your access…</Centered>);
   }
 
   if (!isAdmin) {
-    return (
+    return localize((
       <Centered>
         <p className="font-display text-xl font-bold">You don't have admin access</p>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -170,12 +172,12 @@ function AdminPage() {
           Sign out
         </Button>
       </Centered>
-    );
+    ));
   }
 
   const stats = statsQuery.data;
 
-  return (
+  return localize((
     <main className="mx-auto max-w-5xl px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -293,7 +295,7 @@ function AdminPage() {
       </section>
     </main>
 
-  );
+  ));
 }
 
 function Stat({ label, value }: { label: string; value: number | string }) {

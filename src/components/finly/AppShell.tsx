@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { Link } from "@tanstack/react-router";
 import { AccountMenu } from "@/components/finly/AccountMenu";
 import { BrandMark } from "@/components/finly/BrandMark";
@@ -33,6 +34,7 @@ const LANGUAGES: { code: LanguageCode; label: string; ready: boolean }[] = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { localize } = useI18n();
   const { state, setCountry, setLanguage } = useProgress();
   const rank = rankFor(state.xp);
   const { data: settings } = useSiteSettings();
@@ -47,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return link.label && url ? [{ label: link.label, url }] : [];
   });
 
-  return (
+  return localize((
     <div className="flex min-h-screen flex-col bg-background">
       <SiteMeta />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
@@ -181,14 +183,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </nav>
     </div>
-  );
+  ));
 }
 
 export function Disclaimer({ className = "" }: { className?: string }) {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <p className={`flex gap-2 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground ${className}`}>
       <BookOpen className="mt-0.5 h-4 w-4 shrink-0" />
       <span>Educational information only — not personalized financial, investment, tax or legal advice.</span>
     </p>
-  );
+  ));
 }

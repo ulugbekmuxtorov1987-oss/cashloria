@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -24,16 +25,17 @@ export function ImageUpload({
   onChange: (url: string | null) => void;
   folder?: string;
 }) {
+  const { localize, t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   async function upload(file: File) {
     if (!ALLOWED.includes(file.type)) {
-      toast.error("Only JPG, PNG or WebP images are allowed");
+      toast.error(t("Only JPG, PNG or WebP images are allowed"));
       return;
     }
     if (file.size > MAX_BYTES) {
-      toast.error("Image must be smaller than 4 MB");
+      toast.error(t("Image must be smaller than 4 MB"));
       return;
     }
     setBusy(true);
@@ -47,16 +49,16 @@ export function ImageUpload({
       if (error) throw error;
       const { data } = supabase.storage.from("media").getPublicUrl(path);
       onChange(data.publicUrl);
-      toast.success("Image uploaded");
+      toast.success(t("Image uploaded"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed");
+      toast.error(t(err instanceof Error ? err.message : "Upload failed"));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
     }
   }
 
-  return (
+  return localize((
     <div className="space-y-2">
       <Label>{label}</Label>
       <div className="flex items-center gap-3">
@@ -92,5 +94,5 @@ export function ImageUpload({
       </div>
       <p className="text-xs text-muted-foreground">JPG, PNG or WebP · max 4 MB</p>
     </div>
-  );
+  ));
 }

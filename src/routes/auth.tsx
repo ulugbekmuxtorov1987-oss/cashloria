@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const { localize, t } = useI18n();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -50,10 +52,10 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.session) navigate({ to: "/profile", replace: true });
-        else toast.success("Check your email to confirm your account.");
+        else toast.success(t("Check your email to confirm your account."));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      toast.error(t(err instanceof Error ? err.message : "Something went wrong"));
     } finally {
       setBusy(false);
     }
@@ -61,17 +63,17 @@ function AuthPage() {
 
   async function forgotPassword() {
     if (!email) {
-      toast.error("Enter your email first, then tap “Forgot password?”");
+      toast.error(t("Enter your email first, then tap “Forgot password?”"));
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
-    if (error) toast.error(error.message);
-    else toast.success("Password reset link sent — check your email.");
+    if (error) toast.error(t(error.message));
+    else toast.success(t("Password reset link sent — check your email."));
   }
 
-  return (
+  return localize((
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6">
         <Link to="/" className="text-sm font-semibold text-muted-foreground hover:text-foreground">
@@ -132,5 +134,5 @@ function AuthPage() {
         </Link>
       </div>
     </main>
-  );
+  ));
 }

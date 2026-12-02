@@ -11,3 +11,4 @@
 
 - Use semantic global design tokens and shared Button controls for Cashloria presentation; this keeps themes and accessibility consistent.
 - Store last-opened lesson as a device-local navigation preference separate from cloud learning results; this avoids altering completion data or the database schema.
+- Localize presentation trees through the shared i18n boundary and notifications through its text translator; retain English keys, form values and authored content so switching languages never mutates application data.

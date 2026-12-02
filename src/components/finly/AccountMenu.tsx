@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,23 +13,24 @@ import {
 import { initialsOf, useAvatarUrl, useProfile, useSession } from "@/lib/finly/account";
 
 export function AccountMenu() {
+  const { localize } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, loading } = useSession();
   const profile = useProfile(user?.id).data;
   const avatarUrl = useAvatarUrl(profile?.avatar_url).data;
 
-  if (loading) return <span className="h-8 w-8 rounded-full bg-muted" aria-hidden />;
+  if (loading) return localize(<span className="h-8 w-8 rounded-full bg-muted" aria-hidden />);
 
   if (!user) {
-    return (
+    return localize((
       <Link
         to="/auth"
         className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90"
       >
         Log in
       </Link>
-    );
+    ));
   }
 
   async function signOut() {
@@ -38,7 +40,7 @@ export function AccountMenu() {
     navigate({ to: "/auth", replace: true });
   }
 
-  return (
+  return localize((
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
@@ -65,5 +67,5 @@ export function AccountMenu() {
         <DropdownMenuItem onSelect={() => void signOut()}>Log out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
+  ));
 }
