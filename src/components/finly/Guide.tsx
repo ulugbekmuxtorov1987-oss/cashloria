@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { AppShell, Disclaimer } from "@/components/finly/AppShell";
+import { useI18n } from "@/lib/finly/i18n";
 
 export type GuideLink =
   | { to: "/learn/$lessonId"; lessonId: string; label: string }

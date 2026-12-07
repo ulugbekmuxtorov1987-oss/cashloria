@@ -24,9 +24,10 @@ export const Route = createFileRoute("/dashboard")({
 
 function Dashboard() {
   const { state, stats, reset } = useProgress();
+  const { localize, t } = useI18n();
   const rank = rankFor(state.xp);
 
-  return (
+  return localize((
     <AppShell>
       <h1 className="font-display text-3xl font-extrabold">Your progress</h1>
 

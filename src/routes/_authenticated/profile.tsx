@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ACHIEVEMENTS } from "@/lib/finly/achievements";
+import { localizeAchievement } from "@/lib/finly/content-i18n";
 import { rankFor, useProgress } from "@/lib/finly/progress";
 import {
   initialsOf,

@@ -9,6 +9,7 @@ import { AppShell, Disclaimer } from "@/components/finly/AppShell";
 import { LEVELS } from "@/lib/finly/curriculum";
 import { localizeLevel } from "@/lib/finly/content-i18n";
 import { useProgress } from "@/lib/finly/progress";
+import { useI18n } from "@/lib/finly/i18n";
 
 export const Route = createFileRoute("/learn/")({
   head: () => {

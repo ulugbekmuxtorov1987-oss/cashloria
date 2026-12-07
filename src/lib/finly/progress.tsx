@@ -4,6 +4,8 @@ import { ACHIEVEMENTS } from "./achievements";
 import type { CountryCode, LanguageCode } from "./types";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { translateText } from "./locale";
+import type { LanguageCode } from "./types";
 
 const STORAGE_KEY = "finly.progress.v1";
 

@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell, Disclaimer } from "@/components/finly/AppShell";
 import { ArrowRight, Check, Clock, Flame, FlaskConical, BookOpen, Target, Sparkles, TrendingUp, Play, LayoutGrid } from "lucide-react";
 import { ALL_LESSONS, getLesson } from "@/lib/finly/curriculum";
+import { localizeCategoryLabel, localizeLesson } from "@/lib/finly/content-i18n";
 import { useProgress, rankFor } from "@/lib/finly/progress";
 import { useLearningSession } from "@/lib/finly/learning-session";
 import { useSession, useProfile } from "@/lib/finly/account";

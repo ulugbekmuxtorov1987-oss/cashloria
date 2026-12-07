@@ -12,6 +12,7 @@ import { useProgress } from "@/lib/finly/progress";
 import { GOALS, goalTopics, usePlan, type GoalId, type Plan } from "@/lib/finly/plan";
 import { lessonMastery, lessonsThisWeek, MASTERY_LABEL, recommendLessons, topicMastery, type Mastery } from "@/lib/finly/mastery";
 import type { Question } from "@/lib/finly/types";
+import { useI18n } from "@/lib/finly/i18n";
 
 export const Route = createFileRoute("/plan")({
   head: () => {

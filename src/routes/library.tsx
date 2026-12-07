@@ -8,6 +8,7 @@ import { useProgress } from "@/lib/finly/progress";
 import { Button } from "@/components/ui/button";
 import { highlightParts, searchItems } from "@/lib/finly/search";
 import type { LanguageCode } from "@/lib/finly/types";
+import { useI18n } from "@/lib/finly/i18n";
 
 type LibrarySearch = { q?: string; category?: string };
 
