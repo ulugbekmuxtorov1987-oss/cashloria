@@ -5,6 +5,7 @@ import { AppShell, Disclaimer } from "@/components/finly/AppShell";
 import { ArrowRight, Check, Clock, Flame, FlaskConical, BookOpen, Target, Sparkles, TrendingUp, Play, LayoutGrid } from "lucide-react";
 import { ALL_LESSONS, getLesson } from "@/lib/finly/curriculum";
 import { localizeCategoryLabel, localizeLesson } from "@/lib/finly/content-i18n";
+import type { CategoryId } from "@/lib/finly/types";
 import { useProgress, rankFor } from "@/lib/finly/progress";
 import { useLearningSession } from "@/lib/finly/learning-session";
 import { useSession, useProfile } from "@/lib/finly/account";
@@ -75,13 +76,16 @@ function Index() {
   const { user } = useSession();
   const { data: profile } = useProfile(user?.id);
   const { lastLessonId } = useLearningSession();
+  const { localize, t } = useI18n();
   const rank = rankFor(state.xp);
-  const recommended = ALL_LESSONS.find(l => !state.lessons[l.id] && isUnlocked(l.id));
-  const lastOpened = lastLessonId ? getLesson(lastLessonId) : undefined;
+  const recommendedRaw = ALL_LESSONS.find(l => !state.lessons[l.id] && isUnlocked(l.id));
+  const recommended = recommendedRaw ? localizeLesson(recommendedRaw, state.language) : undefined;
+  const lastOpenedRaw = lastLessonId ? getLesson(lastLessonId) : undefined;
+  const lastOpened = lastOpenedRaw ? localizeLesson(lastOpenedRaw, state.language) : undefined;
   const resume = lastOpened && !state.lessons[lastOpened.id] && isUnlocked(lastOpened.id) ? lastOpened : undefined;
   const next = resume ?? recommended;
   const name = profile?.full_name?.trim().split(" ")[0];
-  const recent = ALL_LESSONS.filter(l => state.lessons[l.id]).sort((a,b) => (state.lessons[b.id]?.completedAt ?? "").localeCompare(state.lessons[a.id]?.completedAt ?? "")).slice(0,3);
+  const recent = ALL_LESSONS.filter(l => state.lessons[l.id]).sort((a,b) => (state.lessons[b.id]?.completedAt ?? "").localeCompare(state.lessons[a.id]?.completedAt ?? "")).slice(0,3).map(l => localizeLesson(l, state.language));
   const mastered = stats.categoryProgress.filter(c => c.done > 0);
 
   // Real activity for the floating cards — never invented numbers.
@@ -93,7 +97,7 @@ function Index() {
     const d = new Date(now - (6 - i) * 86400000);
     const key = d.toDateString();
     return {
-      label: d.toLocaleDateString(undefined, { weekday: "narrow" }),
+      label: d.toLocaleDateString(state.language === "ru" ? "ru-RU" : "en-US", { weekday: "narrow" }),
       count: Object.values(state.lessons).filter(l => new Date(l.completedAt).toDateString() === key).length,
     };
   });
@@ -105,7 +109,7 @@ function Index() {
     { label: "Level 1 complete", ok: level1Done },
   ];
 
-  return (
+  return localize((
     <AppShell>
       {/* ---------- Hero: deep forest panel, dotted texture, purple aurora ---------- */}
       <section className="relative overflow-hidden rounded-[2rem] bg-forest-deep text-sand shadow-[0_40px_120px_-40px_rgba(6,20,16,0.8)]">
@@ -122,7 +126,7 @@ function Index() {
             <span className="font-accent italic font-normal text-purple-gradient">Build your financial future.</span>
           </h1>
           <p className="animate-rise mx-auto mt-5 max-w-xl text-pretty text-base text-sand-soft sm:text-lg" style={{ animationDelay: "160ms" }}>
-            {user && name ? `Welcome back, ${name}. ` : ""}Learn smart. Plan better. Achieve more with Cashloria.
+            {user && name ? t(`Welcome back, ${name}. `) : ""}{t("Learn smart. Plan better. Achieve more with Cashloria.")}
           </p>
           <div className="animate-rise mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
             <Button asChild size="lg" className="w-full sm:w-auto">
@@ -193,7 +197,7 @@ function Index() {
             </div>
             <p className="mt-4 flex items-center justify-center gap-1.5 text-sm font-bold">
               <TrendingUp className="h-4 w-4" />
-              {weekXp > 0 ? `+${weekXp} XP this week` : stats.lessonsCompleted ? "No XP yet this week — one lesson fixes that" : "Start your first lesson to earn XP"}
+              {weekXp > 0 ? t(`+${weekXp} XP this week`) : stats.lessonsCompleted ? t("No XP yet this week — one lesson fixes that") : t("Start your first lesson to earn XP")}
             </p>
           </article>
 
@@ -207,10 +211,10 @@ function Index() {
               <span className="rounded-full bg-ink/5 px-2.5 py-1 text-[10px] font-bold text-ink-soft">Last 7 days</span>
             </div>
             <p className="mt-4 font-display text-3xl font-extrabold text-ink">
-              {weekLessons.length} <span className="text-sm font-bold text-ink-soft">{weekLessons.length === 1 ? "lesson" : "lessons"}</span>
-              {state.streak.count > 0 && <span className="ml-2 rounded-full bg-success-soft px-2 py-0.5 align-middle text-xs font-bold text-success">🔥 {state.streak.count}-day streak</span>}
+              {t(`${weekLessons.length} ${weekLessons.length === 1 ? "lesson" : "lessons"}`)}
+              {state.streak.count > 0 && <span className="ml-2 rounded-full bg-success-soft px-2 py-0.5 align-middle text-xs font-bold text-success">🔥 {t(`${state.streak.count}-day streak`)}</span>}
             </p>
-            <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Lessons completed per day over the last 7 days: ${days.map(d => `${d.label} ${d.count}`).join(", ")}`}>
+            <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={t(`Lessons completed per day over the last 7 days: ${days.map(d => `${d.label} ${d.count}`).join(", ")}`)}>
               {days.map((d, i) => (
                 <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
                   <div
@@ -229,9 +233,9 @@ function Index() {
       {/* ---------- Stats strip (real data) ---------- */}
       <section aria-label="Your progress" className="mt-8 grid grid-cols-2 divide-x divide-border border-y border-border py-5 sm:grid-cols-4">
         <Stat label="Lessons completed" value={ready ? `${stats.lessonsCompleted} / ${stats.totalLessons}` : "—"} />
-        <Stat label="Total earned" value={ready ? `${state.xp} XP` : "—"} />
+        <Stat label="Total earned" value={ready ? t(`${state.xp} XP`) : "—"} />
         <Stat label="Quiz accuracy" value={ready && stats.lessonsCompleted ? `${stats.accuracy}%` : "—"} />
-        <Stat label="Best streak" value={ready ? `${state.streak.best} ${state.streak.best === 1 ? "day" : "days"}` : "—"} />
+        <Stat label="Best streak" value={ready ? t(`${state.streak.best} ${state.streak.best === 1 ? "day" : "days"}`) : "—"} />
       </section>
 
       <div className="mt-9 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -239,7 +243,7 @@ function Index() {
           <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-lg font-bold">Your next step</h2><Link to="/learn" className="text-sm font-semibold text-primary">Full learning path <span aria-hidden="true">↗</span></Link></div>
           {!ready ? <Skeleton className="h-72 w-full" /> : next ? (
             <article className="card-soft overflow-hidden p-5 sm:p-6">
-              <p className="section-label">{resume ? "CONTINUE LEARNING" : "RECOMMENDED FOR YOU"} · LEVEL {next.levelId} · {next.category.replaceAll("-", " ")}</p>
+              <p className="section-label">{resume ? t("CONTINUE LEARNING") : t("RECOMMENDED FOR YOU")} · {t("LEVEL")} {next.levelId} · {localizeCategoryLabel(next.category, next.category.replaceAll("-", " "), state.language)}</p>
               <h3 className="mt-2 font-display text-2xl font-bold">{next.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{next.summary}</p>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-4"><p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Clock className="h-4 w-4" />{next.minutes} min <span aria-hidden="true">·</span>{next.xp} XP</p><Button asChild><Link to="/learn/$lessonId" params={{ lessonId: next.id }}>{resume ? "Continue lesson" : stats.lessonsCompleted ? "Start next lesson" : "Start first lesson"}<ArrowRight /></Link></Button></div>
@@ -248,7 +252,7 @@ function Index() {
           <section className="mt-8">
             <h2 className="font-display text-lg font-bold">{recent.length ? "Recently completed" : "A strong foundation starts here"}</h2>
             <div className="mt-3 divide-y divide-border">
-              {(recent.length ? recent : ALL_LESSONS.filter(l => isUnlocked(l.id)).slice(0,3)).map((lesson, i) => <Link key={lesson.id} to="/learn/$lessonId" params={{lessonId:lesson.id}} className="group grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-semibold text-secondary-foreground">{recent.length ? <Check className="h-5 w-5" /> : `0${i+1}`}</span><div className="min-w-0"><p className="font-semibold group-hover:text-primary">{lesson.title}</p><p className="mt-1 text-xs text-muted-foreground">{lesson.minutes} min · {recent.length ? `${state.lessons[lesson.id]?.correct ?? 0}/${state.lessons[lesson.id]?.total ?? 0} correct` : lesson.difficulty}</p></div><ArrowRight className="h-4 w-4 text-muted-foreground" /></Link>)}
+              {(recent.length ? recent : ALL_LESSONS.filter(l => isUnlocked(l.id)).slice(0,3)).map((lesson, i) => <Link key={lesson.id} to="/learn/$lessonId" params={{lessonId:lesson.id}} className="group grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-semibold text-secondary-foreground">{recent.length ? <Check className="h-5 w-5" /> : `0${i+1}`}</span><div className="min-w-0"><p className="font-semibold group-hover:text-primary">{localizeLesson(lesson, state.language).title}</p><p className="mt-1 text-xs text-muted-foreground">{lesson.minutes} min · {recent.length ? `${state.lessons[lesson.id]?.correct ?? 0}/${state.lessons[lesson.id]?.total ?? 0} correct` : lesson.difficulty}</p></div><ArrowRight className="h-4 w-4 text-muted-foreground" /></Link>)}
             </div>
           </section>
         </section>
@@ -257,16 +261,16 @@ function Index() {
             <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Target className="h-5 w-5 text-primary" />Your learning journey</h2>
             <div className="mt-5 flex items-end justify-between"><p className="text-3xl font-bold">{stats.coursePercent}<span className="text-base text-muted-foreground">%</span></p><span className="text-xs text-muted-foreground">of the path completed</span></div>
             <progress aria-label="Course completion" value={stats.coursePercent} max={100} className="mt-3" />
-            <p className="mt-3 text-sm text-muted-foreground">{rank.next ? `${rank.xpToNext} XP to ${rank.next}` : "You've reached the highest rank."}</p>
+            <p className="mt-3 text-sm text-muted-foreground">{rank.next ? t(`${rank.xpToNext} XP to ${rank.next}`) : t("You've reached the highest rank.")}</p>
           </section>
-          <section className="border-b border-border pb-7"><h2 className="font-display text-lg font-bold">Skills in progress</h2>{mastered.length ? <ul className="mt-4 space-y-4">{mastered.map(c => <li key={c.id}><div className="mb-2 flex justify-between gap-3 text-sm"><span>{c.label}</span><span className="text-muted-foreground">{c.done}/{c.total}</span></div><progress aria-label={`${c.label} progress`} value={c.percent} max={100} /></li>)}</ul> : <div className="mt-4"><BookOpen className="h-6 w-6 text-primary" /><p className="mt-3 text-sm text-muted-foreground">Complete your first lesson to start building your money skills.</p></div>}</section>
+          <section className="border-b border-border pb-7"><h2 className="font-display text-lg font-bold">Skills in progress</h2>{mastered.length ? <ul className="mt-4 space-y-4">{mastered.map(c => <li key={c.id}><div className="mb-2 flex justify-between gap-3 text-sm"><span>{localizeCategoryLabel(c.id as CategoryId, c.label, state.language)}</span><span className="text-muted-foreground">{c.done}/{c.total}</span></div><progress aria-label={`${c.label} progress`} value={c.percent} max={100} /></li>)}</ul> : <div className="mt-4"><BookOpen className="h-6 w-6 text-primary" /><p className="mt-3 text-sm text-muted-foreground">Complete your first lesson to start building your money skills.</p></div>}</section>
           <section><h2 className="flex items-center gap-2 font-display text-lg font-bold"><FlaskConical className="h-5 w-5 text-info" />Put it into practice</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Explore a monthly budget, compound growth or a debt payoff plan.</p><Button asChild variant="outline" className="mt-4 w-full"><Link to="/simulators">Open simulators <ArrowRight /></Link></Button></section>
           {!user && <section className="border-t border-border pt-6"><p className="text-sm text-muted-foreground">Keep learning as a guest, or save your progress across devices.</p><Button asChild variant="secondary" className="mt-3 w-full"><Link to="/auth">Log in to Cashloria <ArrowRight /></Link></Button></section>}
         </aside>
       </div>
       <Disclaimer className="mt-10" />
     </AppShell>
-  );
+  ));
 }
 function Stat({label,value}:{label:string;value:string}) {
   const { localize } = useI18n();

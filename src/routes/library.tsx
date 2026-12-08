@@ -77,7 +77,9 @@ export const Route = createFileRoute("/library")({
 
 function LibraryPage() {
   const { isUnlocked, state } = useProgress();
+  const { localize, t } = useI18n();
   const searchLessons = useMemo(() => buildSearchLessons(state.language), [state.language]);
+  const searchTools = useMemo(() => SEARCH_TOOL_ITEMS.map(item => ({ ...item, title: t(item.title) })), [t]);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const query = search.q ?? "";
@@ -102,9 +104,9 @@ function LibraryPage() {
   const lessons = searchItems(searchLessons, query)
     .filter(({ item }) => category === "all" || item.category === category)
     .map(({ item }) => item.lesson);
-  const tools = query.trim() ? searchItems(SEARCH_TOOL_ITEMS, query) : [];
+  const tools = query.trim() ? searchItems(searchTools, query) : [];
 
-  return (
+  return localize((
     <AppShell>
       <h1 className="font-display text-3xl font-extrabold">Library</h1>
       <p className="mt-2 text-muted-foreground">Every lesson, searchable by topic.</p>
@@ -171,7 +173,7 @@ function LibraryPage() {
         })}
         {lessons.length === 0 ? (
           <div className="sm:col-span-2 lg:col-span-3">
-            <p className="text-sm text-muted-foreground">No lessons match “{query}”.</p>
+            <p className="text-sm text-muted-foreground">{t(`No lessons match “${query}”.`)}</p>
             <Button type="button" variant="outline" onClick={resetSearch} className="mt-3">Reset search</Button>
           </div>
         ) : null}
@@ -192,7 +194,7 @@ function LibraryPage() {
 
       <Disclaimer className="mt-8" />
     </AppShell>
-  );
+  ));
 }
 
 function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {

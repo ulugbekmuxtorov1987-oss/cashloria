@@ -5,16 +5,15 @@ import type { CountryCode, LanguageCode } from "./types";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { translateText } from "./locale";
-import type { LanguageCode } from "./types";
 
 const STORAGE_KEY = "finly.progress.v1";
 
 /** Surface sync failures once per session instead of failing silently. */
 let syncProblemShown = false;
-function notifySyncProblem(message: string) {
+function notifySyncProblem(message: string, language: LanguageCode) {
   if (syncProblemShown) return;
   syncProblemShown = true;
-  toast.error(message);
+  toast.error(translateText(message, language));
 }
 
 
@@ -212,7 +211,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         // Do NOT mark as hydrated: a failed read must not let the debounced
         // writer overwrite cloud progress with local-only state.
         console.error("progress: cloud read failed", error);
-        notifySyncProblem("We couldn't load your saved progress. Your progress on this device is safe.");
+        notifySyncProblem("We couldn't load your saved progress. Your progress on this device is safe.", stateRef.current.language);
         return;
       }
       hydratedFor.current = uid;
@@ -223,7 +222,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         .upsert({ user_id: uid, ...stateToRow(merged) }, { onConflict: "user_id" });
       if (writeError) {
         console.error("progress: cloud write failed", writeError);
-        notifySyncProblem("We couldn't save your progress to your account. It's still saved on this device.");
+        notifySyncProblem("We couldn't save your progress to your account. It's still saved on this device.", stateRef.current.language);
       }
     }
 
@@ -254,7 +253,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         .then(({ error }) => {
           if (error) {
             console.error("progress: cloud write failed", error);
-            notifySyncProblem("We couldn't save your progress to your account. It's still saved on this device.");
+            notifySyncProblem("We couldn't save your progress to your account. It's still saved on this device.", stateRef.current.language);
           }
         });
     }, 800);

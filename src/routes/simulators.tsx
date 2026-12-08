@@ -31,7 +31,8 @@ export const Route = createFileRoute("/simulators")({
 const money = (n: number) => Number.isFinite(n) ? n.toLocaleString("en", { maximumFractionDigits: 0 }) : "—";
 
 function Simulators() {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <AppShell>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-soft text-primary">
@@ -54,7 +55,7 @@ function Simulators() {
 
       <Disclaimer className="mt-8" />
     </AppShell>
-  );
+  ));
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
@@ -101,6 +102,7 @@ function Result({ children }: { children: React.ReactNode }) {
 }
 
 function BudgetSim() {
+  const { t } = useI18n();
   const [income, setIncome] = useState(3000);
   const [needs, setNeeds] = useState(1500);
   const [wants, setWants] = useState(700);
@@ -111,14 +113,15 @@ function BudgetSim() {
       <Field label="Needs (rent, food, bills)" value={needs} onChange={setNeeds} step={50} />
       <Field label="Wants" value={wants} onChange={setWants} step={50} />
       <Result>
-        Left to save: {money(left)} ({income > 0 ? Math.round((left / income) * 100) : 0}% of income)
-        {left < 0 ? " — you're overspending." : ""}
+        {t(`Left to save: ${money(left)} (${income > 0 ? Math.round((left / income) * 100) : 0}% of income)`)}
+        {left < 0 ? t(" — you're overspending.") : ""}
       </Result>
     </Panel>
   );
 }
 
 function CompoundSim() {
+  const { t } = useI18n();
   const [start, setStart] = useState(1000);
   const [monthly, setMonthly] = useState(100);
   const [rate, setRate] = useState(7);
@@ -130,10 +133,7 @@ function CompoundSim() {
       <Field label="Monthly contribution" value={monthly} onChange={setMonthly} step={25} />
       <Field label="Annual return %" value={rate} onChange={setRate} step={0.5} max={100} />
       <Field label="Years" value={years} onChange={setYears} max={100} />
-      <Result>
-        After {years} years: {money(future)} — you put in {money(contributed)}, projected growth added{" "}
-        {money(future - contributed)}.
-      </Result>
+      <Result>{t(`After ${years} years: ${money(future)} — you put in ${money(contributed)}, projected growth added ${money(future - contributed)}.`)}</Result>
       <p className="text-xs leading-relaxed text-muted-foreground">Assumes a constant annual return, monthly compounding and end-of-month contributions. Excludes fees, taxes and inflation. Returns are not guaranteed.</p>
     </Panel>
   );
@@ -160,6 +160,7 @@ function DebtSim() {
 }
 
 function EmergencySim() {
+  const { t } = useI18n();
   const [expenses, setExpenses] = useState(1800);
   const [saved, setSaved] = useState(1200);
   const [monthly, setMonthly] = useState(200);
@@ -170,10 +171,10 @@ function EmergencySim() {
       <Field label="Already saved" value={saved} onChange={setSaved} step={50} />
       <Field label="Saving per month" value={monthly} onChange={setMonthly} step={25} />
       <Result>
-        3-month target: {money(target)}.{" "}
+        {t(`3-month target: ${money(target)}.`)}{" "}
         {gap === 0
-          ? "You're there — consider extending to 6 months."
-          : `${money(gap)} to go — about ${months ?? "∞"} months at this rate.`}
+          ? t("You're there — consider extending to 6 months.")
+          : t(`${money(gap)} to go — about ${months ?? "∞"} months at this rate.`)}
       </Result>
     </Panel>
   );

@@ -43,7 +43,8 @@ const TOOLS_NAV = [
 ] as const;
 
 function Tools() {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <AppShell>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:items-center">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-foreground">
@@ -84,15 +85,13 @@ function Tools() {
       </div>
       <Disclaimer className="mt-8" />
     </AppShell>
-  );
+  ));
 }
 
-const slug = (t: string) => ({ "🎯 Savings goal": "savings-goal", "🏦 Compare two loans": "loan-compare", "📉 Inflation impact": "inflation", "⚖️ Net worth": "net-worth", "🥧 50/30/20 budget": "budget-503020", "⏱️ Hourly to yearly": "hourly-pay", "🛟 Emergency fund": "emergency-fund", "🧾 Debt payoff planner": "debt-payoff", "📅 Monthly cash-flow calendar": "cash-flow" } as Record<string, string>)[t];
-
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+function Panel({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   const { localize } = useI18n();
   return localize((
-    <section id={slug(title)} className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-card p-4 sm:p-5">
+    <section id={id} className="min-w-0 scroll-mt-24 rounded-2xl border border-border bg-card p-4 sm:p-5">
       <h2 className="font-display text-xl font-bold sm:text-lg">{title}</h2>
       <div className="mt-3 space-y-3">{children}</div>
     </section>
@@ -134,6 +133,7 @@ function Result({ children }: { children: React.ReactNode }) {
 }
 
 function SavingsGoal() {
+  const { language } = useI18n();
   const [goal, setGoal] = useState(5000);
   const [start, setStart] = useState(500);
   const [monthly, setMonthly] = useState(250);
@@ -141,12 +141,12 @@ function SavingsGoal() {
   const g = savingsGoal(goal, start, monthly, rate);
   const date = monthAfter(new Date(), g.months);
   return (
-    <Panel title="🎯 Savings goal">
+    <Panel id="savings-goal" title="🎯 Savings goal">
       <Field label="Goal amount" value={goal} onChange={setGoal} step={100} />
       <Field label="Already saved" value={start} onChange={setStart} step={100} />
       <Field label="Saving per month" value={monthly} onChange={setMonthly} step={25} />
       <Field label="Assumed yearly interest %" value={rate} onChange={setRate} step={0.25} max={30} />
-      <Result>{g.reached ? (g.months === 0 ? "Goal already reached." : `${g.months} months — around ${date.toLocaleDateString("en", { month: "long", year: "numeric" })}. You contribute ${money(g.contributed)}; interest adds about ${money(g.interest)}.`) : "Not reachable within 100 years at this pace — increase the monthly amount or lower the goal."}</Result>
+      <Result>{g.reached ? (g.months === 0 ? "Goal already reached." : `${g.months} months — around ${date.toLocaleDateString(language === "ru" ? "ru-RU" : "en-US", { month: "long", year: "numeric" })}. You contribute ${money(g.contributed)}; interest adds about ${money(g.interest)}.`) : "Not reachable within 100 years at this pace — increase the monthly amount or lower the goal."}</Result>
       <p className="text-xs text-muted-foreground">Assumes monthly compounding and a constant rate; real rates change.</p>
     </Panel>
   );
@@ -165,7 +165,7 @@ function LoanCalc() {
       <Field label="Upfront fees" value={o.fee} onChange={(v) => set({ ...o, fee: v })} step={50} /></div>
   );
   return (
-    <Panel title="🏦 Compare two loans">
+    <Panel id="loan-compare" title="🏦 Compare two loans">
       <Field label="Loan amount" value={amount} onChange={setAmount} step={500} />
       <div className="grid gap-3 sm:grid-cols-2">{opt("A", a, setA)}{opt("B", b, setB)}</div>
       <div aria-live="polite">
@@ -204,30 +204,30 @@ function LoanCalc() {
 }
 
 function Inflation() {
+  const { t } = useI18n();
   const [amount, setAmount] = useState(10000);
   const [rate, setRate] = useState(4);
   const [years, setYears] = useState(10);
   const value = inflationAdjusted(amount, rate, years);
   return (
-    <Panel title="📉 Inflation impact">
+    <Panel id="inflation" title="📉 Inflation impact">
       <Field label="Amount today" value={amount} onChange={setAmount} step={500} />
       <Field label="Inflation %" value={rate} onChange={setRate} step={0.5} max={100} />
       <Field label="Years" value={years} onChange={setYears} max={100} />
-      <Result>
-        Buying power in {years} years: {money(value)} in today's money.
-      </Result>
+      <Result>{t(`Buying power in ${years} years: ${money(value)} in today's money.`)}</Result>
     </Panel>
   );
 }
 
 function NetWorth() {
+  const { t } = useI18n();
   const [assets, setAssets] = useState(20000);
   const [debts, setDebts] = useState(8000);
   return (
-    <Panel title="⚖️ Net worth">
+    <Panel id="net-worth" title="⚖️ Net worth">
       <Field label="Everything you own" value={assets} onChange={setAssets} step={500} />
       <Field label="Everything you owe" value={debts} onChange={setDebts} step={500} />
-      <Result>Net worth: {money(assets - debts)}</Result>
+      <Result>{t(`Net worth: ${money(assets - debts)}`)}</Result>
     </Panel>
   );
 }
@@ -243,7 +243,7 @@ function Rule503020() {
   const upd = (i: number, c: Partial<Cat>) => setCats(cats.map((x, k) => (k === i ? { ...x, ...c } : x)));
   const { groups, left } = budgetSplit(income, cats);
   return (
-    <Panel title="🥧 50/30/20 budget">
+    <Panel id="budget-503020" title="🥧 50/30/20 budget">
       <Field label="Monthly take-home pay" value={income} onChange={setIncome} step={50} />
       <ul className="space-y-2.5 sm:space-y-2">{cats.map((c, i) => (
         <li
@@ -269,16 +269,15 @@ function Rule503020() {
 }
 
 function HourlyPay() {
+  const { t } = useI18n();
   const [hourly, setHourly] = useState(20);
   const [hours, setHours] = useState(40);
   const pay = hourlyToYearly(hourly, hours);
   return (
-    <Panel title="⏱️ Hourly to yearly">
+    <Panel id="hourly-pay" title="⏱️ Hourly to yearly">
       <Field label="Hourly rate" value={hourly} onChange={setHourly} step={0.5} />
       <Field label="Hours per week" value={hours} onChange={setHours} />
-      <Result>
-        {money(pay.yearly)} per year · {money(pay.monthly)} per month (before tax)
-      </Result>
+      <Result>{t(`${money(pay.yearly)} per year · ${money(pay.monthly)} per month (before tax)`)}</Result>
     </Panel>
   );
 }
@@ -289,20 +288,21 @@ const addBtnCls = "inline-flex min-h-11 items-center rounded-xl border border-pr
 const clampNum = (v: string, max: number) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
 
 function EmergencyFund() {
+  const { t } = useI18n();
   const [exp, setExp] = useState(1800);
   const [months, setMonths] = useState(3);
   const [saved, setSaved] = useState(1000);
   const [monthly, setMonthly] = useState(200);
   const r = emergencyFund(exp, months, saved, monthly);
   return (
-    <Panel title="🛟 Emergency fund">
+    <Panel id="emergency-fund" title="🛟 Emergency fund">
       <Field label="Essential expenses per month" value={exp} onChange={setExp} step={50} />
       <Field label="Target months of cover" value={months} onChange={setMonths} max={24} />
       <Field label="Already saved for emergencies" value={saved} onChange={setSaved} step={100} />
       <Field label="Saving per month" value={monthly} onChange={setMonthly} step={25} />
       <Result>
-        Target {money(r.target)}. {r.coverMonths !== null ? `Today you cover about ${r.coverMonths.toFixed(1)} months. ` : ""}
-        {r.gap === 0 ? "Target reached." : r.months === null ? `You need ${money(r.gap)} more — add a monthly amount to see a timeline.` : `${money(r.gap)} to go: about ${r.months} month${r.months === 1 ? "" : "s"} at this pace.`}
+        {t(`Target ${money(r.target)}.`)} {r.coverMonths !== null ? t(`Today you cover about ${r.coverMonths.toFixed(1)} months.`) : ""}{" "}
+        {r.gap === 0 ? t("Target reached.") : r.months === null ? t(`You need ${money(r.gap)} more — add a monthly amount to see a timeline.`) : t(`${money(r.gap)} to go: about ${r.months} months at this pace.`)}
       </Result>
       <p className="text-xs text-muted-foreground">Ignores interest and assumes the same deposit every month. Many guides suggest 3–6 months of essentials; choose what fits your job security.</p>
     </Panel>
@@ -319,7 +319,7 @@ function DebtPayoff() {
   const res = (["avalanche", "snowball"] as PayoffMethod[]).map((m) => ({ m, r: payoffPlan(debts, budget, m) }));
   const first = res[0]!.r;
   return (
-    <Panel title="🧾 Debt payoff planner">
+    <Panel id="debt-payoff" title="🧾 Debt payoff planner">
       <div className="space-y-3 sm:hidden">
         {debts.map((d, i) => (
           <div key={i} className="space-y-2.5 rounded-xl border border-border bg-background/50 p-3">
@@ -377,6 +377,7 @@ function DebtPayoff() {
 }
 
 function CashFlow() {
+  const { t } = useI18n();
   const [start, setStart] = useState(400);
   const [items, setItems] = useState<FlowItem[]>([
     { label: "Rent", day: 1, amount: 900, kind: "bill" },
@@ -387,7 +388,7 @@ function CashFlow() {
   const upd = (i: number, d: Partial<FlowItem>) => setItems(items.map((x, k) => (k === i ? { ...x, ...d } : x)));
   const r = cashflowMonth(start, items);
   return (
-    <Panel title="📅 Monthly cash-flow calendar">
+    <Panel id="cash-flow" title="📅 Monthly cash-flow calendar">
       <Field label="Balance at start of month" value={start} onChange={setStart} step={50} />
       <ul className="space-y-2.5 sm:space-y-2">{items.map((it, i) => (
         <li
@@ -418,9 +419,9 @@ function CashFlow() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{r.periods.map((p) => (
           <div key={p.label} className="rounded-lg border border-border px-3 py-2 text-xs"><p className="text-muted-foreground">{p.label}</p><p className={`text-sm font-bold ${p.end < 0 ? "text-destructive" : ""}`}>{money(p.end)}</p></div>))}</div>
         {r.firstNegativeDay !== null ? (
-          <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive">⚠ Balance may go negative on day {r.firstNegativeDay} (lowest {money(r.lowest)}). Consider moving a bill date, keeping a buffer, or asking a provider to change the due date.</p>
+          <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive">{t(`⚠ Balance may go negative on day ${r.firstNegativeDay} (lowest ${money(r.lowest)}). Consider moving a bill date, keeping a buffer, or asking a provider to change the due date.`)}</p>
         ) : (
-          <Result>Lowest balance {money(r.lowest)}{r.lowestDay ? ` on day ${r.lowestDay}` : ""}. Month ends at {money(r.endBalance)}.</Result>
+          <Result>{t(r.lowestDay ? `Lowest balance ${money(r.lowest)} on day ${r.lowestDay}. Month ends at ${money(r.endBalance)}.` : `Lowest balance ${money(r.lowest)}. Month ends at ${money(r.endBalance)}.`)}</Result>
         )}
       </div>
       <p className="text-xs text-muted-foreground">Same-day income is counted before bills. Periods show the balance at the end of each block of days.</p>

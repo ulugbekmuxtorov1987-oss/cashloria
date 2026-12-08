@@ -46,6 +46,7 @@ function LessonPage() {
   const { lessonId } = Route.useParams();
   const navigate = useNavigate();
   const { state, ready, completeLesson, toggleChallenge, isUnlocked } = useProgress();
+  const { localize, t } = useI18n();
   const rawLesson = getLesson(lessonId);
   const lesson = rawLesson ? localizeLesson(rawLesson, state.language) : undefined;
   const { rememberLesson } = useLearningSession();
@@ -57,20 +58,20 @@ function LessonPage() {
   const [result, setResult] = useState<{ correct: number; total: number; xpGained: number } | null>(null);
 
   if (!lesson) {
-    return (
+    return localize((
       <AppShell>
         <h1 className="font-display text-2xl font-bold">Lesson not found</h1>
         <Link to="/learn" className="mt-4 inline-block font-semibold text-primary">
           Back to the path
         </Link>
       </AppShell>
-    );
+    ));
   }
 
-  if (!ready) return <AppShell><p role="status" className="py-12 text-muted-foreground">Loading your learning progress…</p></AppShell>;
+  if (!ready) return localize(<AppShell><p role="status" className="py-12 text-muted-foreground">Loading your learning progress…</p></AppShell>);
 
   if (!isUnlocked(lesson.id)) {
-    return (
+    return localize((
       <AppShell>
         <h1 className="font-display text-2xl font-bold">🔒 This lesson is locked</h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -80,7 +81,7 @@ function LessonPage() {
           Go to the learning path
         </Link>
       </AppShell>
-    );
+    ));
   }
 
   const nextId = nextLessonId(lesson.id);
@@ -98,7 +99,7 @@ function LessonPage() {
     if (!state.lessons[lesson.id]) trackLessonComplete(lesson.id);
   }
 
-  return (
+  return localize((
     <AppShell>
       <Link to="/learn" className="text-sm font-semibold text-muted-foreground hover:text-foreground">
         ← Learning path
@@ -106,10 +107,10 @@ function LessonPage() {
 
       <header className="mt-3">
         <p className="text-3xl">{lesson.emoji}</p>
-        <p className="mt-2 text-xs text-muted-foreground">Lesson {lessonIndex + 1} of {ALL_LESSONS.length}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t(`Lesson ${lessonIndex + 1} of ${ALL_LESSONS.length}`)}</p>
         <h1 className="mt-1 font-display text-3xl font-extrabold">{lesson.title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {lesson.minutes} min · {lesson.xp} XP · {lesson.difficulty}
+          {t(`${lesson.minutes} min · ${lesson.xp} XP · ${lesson.difficulty}`)}
         </p>
         <p className="mt-3 text-muted-foreground">{lesson.summary}</p>
       </header>
@@ -164,7 +165,7 @@ function LessonPage() {
         ) : (
           <div role="status" className="mt-5 rounded-2xl border border-primary bg-primary-soft p-5">
             <p className="font-display text-lg font-bold">
-              {result.correct}/{result.total} correct{result.xpGained ? ` · +${result.xpGained} XP` : " · Review complete"}
+              {t(`${result.correct}/${result.total} correct${result.xpGained ? ` · +${result.xpGained} XP` : " · Review complete"}`)}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">Your best score is saved. Review the explanations or try again.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -239,7 +240,7 @@ function LessonPage() {
 
       <Disclaimer className="mt-8" />
     </AppShell>
-  );
+  ));
 }
 
 function QuestionCard({

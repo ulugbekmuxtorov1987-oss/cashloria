@@ -168,12 +168,13 @@ function ProfilePage() {
             </p>
           ) : (
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {earned.map((a) => (
-                <li key={a.id} className="rounded-xl bg-muted px-3 py-2 text-sm">
-                  <span className="font-semibold">{a.emoji} {a.title}</span>
-                  <span className="block text-muted-foreground">{a.description}</span>
-                </li>
-              ))}
+              {earned.map((a) => {
+                const tx = localizeAchievement(a.id, a, state.language);
+                return <li key={a.id} className="rounded-xl bg-muted px-3 py-2 text-sm">
+                  <span className="font-semibold">{a.emoji} {tx.title}</span>
+                  <span className="block text-muted-foreground">{tx.description}</span>
+                </li>;
+              })}
             </ul>
           )}
         </section>

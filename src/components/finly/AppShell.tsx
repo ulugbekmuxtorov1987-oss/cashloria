@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div>
             <p className="flex items-center gap-2.5 font-display text-base font-bold">
               <BrandMark size={28} />
-              {siteName} — {settings?.site_description?.trim() || "learn money, one lesson a day"}
+              {siteName} — {t(settings?.site_description?.trim() || "learn money, one lesson a day")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {siteName} provides general educational information about personal finance. It is <strong>not</strong>{" "}

@@ -34,12 +34,13 @@ export const Route = createFileRoute("/learn/")({
 function LearnPage() {
   const { state, isUnlocked } = useProgress();
   const { lastLessonId } = useLearningSession();
+  const { localize, t } = useI18n();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const visible = (l: typeof LEVELS[number]["lessons"][number]) => (l.title + " " + l.summary).toLowerCase().includes(search.toLowerCase().trim()) && (filter === "all" || (filter === "completed" ? !!state.lessons[l.id] : !state.lessons[l.id] && isUnlocked(l.id)));
+  const visible = (l: typeof LEVELS[number]["lessons"][number]) => (l.title + " " + l.summary).toLocaleLowerCase(state.language).includes(search.toLocaleLowerCase(state.language).trim()) && (filter === "all" || (filter === "completed" ? !!state.lessons[l.id] : !state.lessons[l.id] && isUnlocked(l.id)));
   const shownLevels = LEVELS.map((l) => localizeLevel(l, state.language)).map(l => ({...l, lessons: l.lessons.filter(visible)})).filter(l => l.lessons.length);
 
-  return (
+  return localize((
     <AppShell>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-soft text-primary">
@@ -52,7 +53,7 @@ function LearnPage() {
       </div>
       <div className="mt-7 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <label className="relative"><Search className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" /><span className="sr-only">Search lessons</span><Input value={search} onChange={e => setSearch(e.target.value)} maxLength={120} placeholder="Search lessons or topics" className="min-h-11 pl-10" /></label>
-        <div className="flex gap-1" aria-label="Lesson filters">{["all", "available", "completed"].map(v => <Button key={v} variant={filter === v ? "secondary" : "ghost"} aria-pressed={filter === v} onClick={() => setFilter(v)}>{v[0]?.toUpperCase()}{v.slice(1)}</Button>)}</div>
+        <div className="flex gap-1" aria-label="Lesson filters">{["all", "available", "completed"].map(v => <Button key={v} variant={filter === v ? "secondary" : "ghost"} aria-pressed={filter === v} onClick={() => setFilter(v)}>{t(`${v[0]?.toUpperCase() ?? ""}${v.slice(1)}`)}</Button>)}</div>
       </div>
       {!shownLevels.length && <div role="status" className="border-b border-border py-12"><h2 className="text-lg font-bold">No lessons found</h2><p className="mt-2 text-muted-foreground">Try another topic or show all lessons.</p><Button variant="outline" className="mt-4" onClick={() => {setSearch("");setFilter("all");}}>Clear filters</Button></div>}
 
@@ -90,7 +91,7 @@ function LearnPage() {
                     <p className="mt-1 font-semibold">{lesson.title}</p>
                     <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{lesson.summary}</p>
                     <p className="mt-2 text-xs font-semibold text-muted-foreground">
-                      {lesson.minutes} min · {lesson.xp} XP {done ? "· Completed" : lastLessonId === lesson.id ? "· In progress" : ""}
+                      {t(`${lesson.minutes} min · ${lesson.xp} XP${done ? " · Completed" : lastLessonId === lesson.id ? " · In progress" : ""}`)}
                     </p>
                   </Link>
                 );
@@ -102,5 +103,5 @@ function LearnPage() {
 
       <Disclaimer className="mt-10" />
     </AppShell>
-  );
+  ));
 }
