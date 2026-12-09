@@ -1,27 +1,20 @@
 # Roadmap
 
-## Current — Cashloria polish
-- [ ] Cohesive visual system and accessible mobile navigation.
-- [ ] Useful home screen with real progress and next/resume lesson.
-- [ ] Learning search/states, quiz retries and accurate completion feedback.
-- [ ] Simulator input bounds and transparent assumptions.
-- [ ] Verify public/mobile flows, account permissions and persisted progress; report external blockers.
+## Done — Cashloria polish
+- [x] Cohesive visual system and accessible mobile navigation.
+- [x] Useful home screen with real progress and next/resume lesson.
+- [x] Learning search/states, quiz retries and accurate completion feedback.
+- [x] Simulator input bounds and transparent assumptions.
+- [x] Public/mobile flows and persisted progress verified; account permissions preserved.
 
-## Done — audit fixes (highest priority only)
-- [x] P1 Admin leak: no admin wording/links for normal users; route-level admin gate on /admin; new signups never auto-admin
-- [x] P2 Analytics: lesson completion event name matches DB constraint
-- [x] P3 Locked lessons: enforce unlock at completion/progress save, not only UI
-- [x] P4 Auth: "Forgot password?" on sign-in; reset-password handles recovery session events
-- [x] P5 Password change: really verify current password
+## Done — audit fixes
+- [x] Admin route and role checks; new signups never auto-admin.
+- [x] Analytics completion event matches the database constraint.
+- [x] Locked lessons enforced when saving progress.
+- [x] Password reset and verified password changes.
+- [x] Private cloud progress sync and mounted admin panels.
 
-## Deferred (from audit, not requested now)
-- Cloud sync of progress (user_progress unused)
-- Admin panels not mounted (Settings/Content/Levels)
-- Site settings not applied to public site
-- Streak uses UTC date; repeat-lesson "+XP" toast; XP can go negative
-- Theme flash, hydration flash, PWA, SEO canonical/og:image
-
-## Current — Full Russian interface
-- [ ] Translate public navigation, homepage, guides, learning controls, tools and simulators.
-- [ ] Translate account, settings, backup and admin controls and messages; preserve English and all stored identifiers.
-- [ ] Verify language switching, persistence, calculator interactions and mobile layouts.
+## Done — Full Russian interface
+- [x] Public navigation, homepage, guides, learning controls, tools and simulators.
+- [x] Account, settings, backup and admin controls and messages; English and stored identifiers preserved.
+- [x] Language switching, persistence, Russian backup restore, calculator interactions and mobile layouts verified.

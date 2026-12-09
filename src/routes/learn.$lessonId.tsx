@@ -75,7 +75,7 @@ function LessonPage() {
       <AppShell>
         <h1 className="font-display text-2xl font-bold">🔒 This lesson is locked</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Finish the previous lesson on the learning path to unlock “{lesson.title}”.
+          {t(`Finish the previous lesson on the learning path to unlock “${lesson.title}”.`)}
         </p>
         <Link to="/learn" className="mt-4 inline-block font-semibold text-primary">
           Go to the learning path

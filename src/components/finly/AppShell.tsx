@@ -13,13 +13,13 @@ import { safeEmail, safeHttpUrl } from "@/lib/finly/safe-url";
 
 
 const NAV = [
-  { to: "/", label: "Home", icon: House },
-  { to: "/learn", label: "Learn", icon: GraduationCap },
-  { to: "/plan", label: "My plan", icon: Target },
-  { to: "/simulators", label: "Simulators", icon: FlaskConical },
-  { to: "/tools", label: "Tools", icon: Calculator },
-  { to: "/library", label: "Library", icon: Library },
-  { to: "/dashboard", label: "Progress", icon: LayoutDashboard },
+  { to: "/", label: "Home", mobileLabel: "Home", icon: House },
+  { to: "/learn", label: "Learn", mobileLabel: "Lessons", icon: GraduationCap },
+  { to: "/plan", label: "My plan", mobileLabel: "Plan", icon: Target },
+  { to: "/simulators", label: "Simulators", mobileLabel: "Practice", icon: FlaskConical },
+  { to: "/tools", label: "Tools", mobileLabel: "Calc", icon: Calculator },
+  { to: "/library", label: "Library", mobileLabel: "Search", icon: Library },
+  { to: "/dashboard", label: "Progress", mobileLabel: "Progress", icon: LayoutDashboard },
 ] as const;
 
 const COUNTRIES: { code: CountryCode; label: string }[] = [
@@ -34,7 +34,7 @@ const LANGUAGES: { code: LanguageCode; label: string; ready: boolean }[] = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { localize } = useI18n();
+  const { localize, t } = useI18n();
   const { state, setCountry, setLanguage } = useProgress();
   const rank = rankFor(state.xp);
   const { data: settings } = useSiteSettings();
@@ -173,11 +173,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={item.to}
               to={item.to}
-              className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-semibold text-muted-foreground transition-colors"
+              className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] font-semibold text-muted-foreground transition-colors"
               activeProps={{ className: "bg-primary text-primary-foreground" }}
             >
               <item.icon className="h-5 w-5" />
-              {item.label}
+              <span className="max-w-full text-center leading-tight">{item.mobileLabel}</span>
             </Link>
           ))}
         </div>

@@ -9,8 +9,13 @@ describe("Russian interface translation", () => {
     expect(translateText("Learning path", "ru")).toBe("Учебный путь");
   });
 
+  it("prefers specific phrases over broad XP patterns", () => {
+    expect(translateText("4 min · 20 XP", "ru")).toBe("4 мин · 20 XP");
+  });
+
   it("translates dynamic calculator results", () => {
     expect(translateText("Net worth: 12,000", "ru")).toBe("Чистый капитал: 12,000");
+    expect(translateText("18 months — around June 2028. You contribute 5,000; interest adds about 120.", "ru")).toBe("18 мес. — ориентировочная дата: June 2028. Ваши взносы: 5,000; проценты добавят около 120.");
     expect(translateText("Debt-free in 18 months (1.5 yrs)", "ru")).toBe("Без долгов через 18 мес. (1.5 г.)");
   });
 

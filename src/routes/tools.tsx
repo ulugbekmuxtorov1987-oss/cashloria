@@ -146,7 +146,7 @@ function SavingsGoal() {
       <Field label="Already saved" value={start} onChange={setStart} step={100} />
       <Field label="Saving per month" value={monthly} onChange={setMonthly} step={25} />
       <Field label="Assumed yearly interest %" value={rate} onChange={setRate} step={0.25} max={30} />
-      <Result>{g.reached ? (g.months === 0 ? "Goal already reached." : `${g.months} months — around ${date.toLocaleDateString(language === "ru" ? "ru-RU" : "en-US", { month: "long", year: "numeric" })}. You contribute ${money(g.contributed)}; interest adds about ${money(g.interest)}.`) : "Not reachable within 100 years at this pace — increase the monthly amount or lower the goal."}</Result>
+      <Result>{g.reached ? (g.months === 0 ? "Goal already reached." : `${g.months} months — around ${date.toLocaleDateString(language === "ru" ? "ru-RU" : "en-US", { month: "long", year: "numeric" }).replace(/\.$/, "")}. You contribute ${money(g.contributed)}; interest adds about ${money(g.interest)}.`) : "Not reachable within 100 years at this pace — increase the monthly amount or lower the goal."}</Result>
       <p className="text-xs text-muted-foreground">Assumes monthly compounding and a constant rate; real rates change.</p>
     </Panel>
   );

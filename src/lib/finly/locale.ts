@@ -2,7 +2,7 @@ import { UI_RU, UI_RU_PATTERNS } from "./ui-ru";
 import type { LanguageCode } from "./types";
 
 const escapePattern = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const patterns = Object.entries(UI_RU_PATTERNS).map(([source, target]) => ({
+const patterns = Object.entries(UI_RU_PATTERNS).sort(([a], [b]) => b.length - a.length).map(([source, target]) => ({
   expression: new RegExp(`^${source.split(/\{\d+\}/).map(escapePattern).join("([\\s\\S]*?)")}$`),
   target,
 }));
