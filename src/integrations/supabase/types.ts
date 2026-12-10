@@ -73,6 +73,46 @@ export type Database = {
         }
         Relationships: []
       }
+      friendships: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_sources: {
         Row: {
           id: string
@@ -235,6 +275,7 @@ export type Database = {
           full_name: string | null
           id: string
           language: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
@@ -244,6 +285,7 @@ export type Database = {
           full_name?: string | null
           id: string
           language?: string
+          username?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -252,6 +294,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           language?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -432,11 +475,41 @@ export type Database = {
         }
         Relationships: []
       }
+      username_login_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          window_started: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          key: string
+          window_started?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_started?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      consume_username_login_attempt: {
+        Args: { _key: string; _limit: number }
+        Returns: boolean
+      }
+      find_friend: {
+        Args: { _username: string }
+        Returns: {
+          user_id: string
+          username: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -444,6 +517,22 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_friendships: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+          username: string
+        }[]
+      }
+      respond_friend_request: {
+        Args: { _action: string; _id: string }
+        Returns: undefined
+      }
+      send_friend_request: { Args: { _username: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

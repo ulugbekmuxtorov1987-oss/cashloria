@@ -1,5 +1,10 @@
 # Roadmap
 
+## In progress — Usernames and friends
+- [ ] Unique profile usernames, registration and private username/password sign-in.
+- [ ] Friend search, requests, acceptance, removal and account navigation.
+- [ ] Security tests and signed-in mobile verification with preserved progress.
+
 ## Done — Cashloria polish
 - [x] Cohesive visual system and accessible mobile navigation.
 - [x] Useful home screen with real progress and next/resume lesson.

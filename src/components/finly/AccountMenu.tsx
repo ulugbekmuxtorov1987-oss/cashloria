@@ -63,6 +63,9 @@ export function AccountMenu() {
         <DropdownMenuItem asChild>
           <Link to="/settings">Settings</Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/friends">Friends</Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}>Log out</DropdownMenuItem>
       </DropdownMenuContent>

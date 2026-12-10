@@ -9,6 +9,7 @@ export type Profile = {
   full_name: string | null;
   avatar_url: string | null;
   language: string;
+  username: string | null;
 };
 
 /** Current auth session, kept in sync with Supabase. */
@@ -36,10 +37,11 @@ export function useProfile(userId: string | undefined) {
     queryKey: ["profile", userId],
     enabled: !!userId,
     queryFn: async (): Promise<Profile | null> => {
+      if (!userId) return null;
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, email, full_name, avatar_url, language")
-        .eq("id", userId!)
+        .select("id, email, full_name, avatar_url, language, username")
+        .eq("id", userId)
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -50,7 +52,7 @@ export function useProfile(userId: string | undefined) {
 export function useUpdateProfile(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Partial<Pick<Profile, "full_name" | "avatar_url" | "language">>) => {
+    mutationFn: async (patch: Partial<Pick<Profile, "full_name" | "avatar_url" | "language" | "username">>) => {
       if (!userId) throw new Error("Not signed in");
       const { error } = await supabase.from("profiles").update(patch).eq("id", userId);
       if (error) throw error;

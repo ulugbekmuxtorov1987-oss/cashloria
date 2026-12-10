@@ -6,6 +6,7 @@ import { AppShell, Disclaimer } from "@/components/finly/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UsernameField } from "@/components/finly/UsernameField";
 import { ACHIEVEMENTS } from "@/lib/finly/achievements";
 import { localizeAchievement } from "@/lib/finly/content-i18n";
 import { rankFor, useProgress } from "@/lib/finly/progress";
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/_authenticated/profile")({
       { property: "og:title", content: "Your Profile — Cashloria" },
       { property: "og:description", content: "Your Cashloria profile, XP, streak and achievements." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProfilePage,
@@ -94,6 +97,8 @@ function ProfilePage() {
             Manage how you appear in Cashloria and review your learning stats.
           </p>
         </header>
+
+        {profileQuery.isPending ? <p role="status">Loading…</p> : profileQuery.isError ? <div role="alert"><p>Could not load your profile</p><Button variant="outline" onClick={() => void profileQuery.refetch()}>Try again</Button></div> : user && profile ? <section className="space-y-3 border-y border-border py-5"><UsernameField userId={user.id} username={profile.username} /><Button variant="outline" asChild><Link to="/friends">Friends</Link></Button></section> : null}
 
         <section className="card-soft rounded-2xl border border-border bg-card p-5">
           <div className="flex flex-wrap items-center gap-4">

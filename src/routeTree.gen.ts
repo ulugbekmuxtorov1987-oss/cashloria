@@ -24,6 +24,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as WhatIsCompoundInterestRouteImport } from './routes/what-is-compound-interest'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedFriendsRouteImport } from './routes/_authenticated/friends'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
@@ -104,6 +105,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFriendsRoute = AuthenticatedFriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRoute
   '/what-is-compound-interest': typeof WhatIsCompoundInterestRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/friends': typeof AuthenticatedFriendsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/learn/$lessonId': typeof LearnLessonIdRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/what-is-compound-interest': typeof WhatIsCompoundInterestRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/friends': typeof AuthenticatedFriendsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/learn/$lessonId': typeof LearnLessonIdRoute
@@ -189,6 +197,7 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRoute
   '/what-is-compound-interest': typeof WhatIsCompoundInterestRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/friends': typeof AuthenticatedFriendsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/learn/$lessonId': typeof LearnLessonIdRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/what-is-compound-interest'
     | '/admin'
+    | '/friends'
     | '/profile'
     | '/settings'
     | '/learn/$lessonId'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/what-is-compound-interest'
     | '/admin'
+    | '/friends'
     | '/profile'
     | '/settings'
     | '/learn/$lessonId'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/what-is-compound-interest'
     | '/_authenticated/admin'
+    | '/_authenticated/friends'
     | '/_authenticated/profile'
     | '/_authenticated/settings'
     | '/learn/$lessonId'
@@ -389,6 +401,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/friends': {
+      id: '/_authenticated/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof AuthenticatedFriendsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
@@ -429,12 +448,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedFriendsRoute: typeof AuthenticatedFriendsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedFriendsRoute: AuthenticatedFriendsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
 }
