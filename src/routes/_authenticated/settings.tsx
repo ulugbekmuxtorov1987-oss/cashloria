@@ -34,6 +34,8 @@ export const Route = createFileRoute("/_authenticated/settings")({
       { property: "og:title", content: "Account Settings — Cashloria" },
       { property: "og:description", content: "Theme, language, password and account controls." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,

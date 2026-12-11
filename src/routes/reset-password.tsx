@@ -17,6 +17,8 @@ export const Route = createFileRoute("/reset-password")({
       { property: "og:title", content: "Reset Password — Cashloria" },
       { property: "og:description", content: "Choose a new password for your Cashloria account." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ResetPasswordPage,

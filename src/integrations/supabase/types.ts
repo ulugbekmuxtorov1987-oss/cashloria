@@ -528,6 +528,17 @@ export type Database = {
           username: string
         }[]
       }
+      my_friendships_page: {
+        Args: { _offset?: number }
+        Returns: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+          username: string
+        }[]
+      }
       respond_friend_request: {
         Args: { _action: string; _id: string }
         Returns: undefined

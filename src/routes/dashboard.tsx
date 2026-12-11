@@ -17,6 +17,8 @@ export const Route = createFileRoute("/dashboard")({
       { property: "og:title", content: "Your Progress — Cashloria" },
       { property: "og:description", content: "XP, streaks, knowledge map and achievements." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Dashboard,

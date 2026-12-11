@@ -27,6 +27,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { property: "og:title", content: "Admin — Cashloria" },
       { property: "og:description", content: "Manage Cashloria lessons, quizzes, sources and see site activity." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminPage,
