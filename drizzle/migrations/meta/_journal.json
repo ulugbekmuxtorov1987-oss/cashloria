@@ -15,6 +15,20 @@
       "when": 1792926000054,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796915310138,
+      "tag": "0002_usernames_and_friend_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796977925080,
+      "tag": "0003_tighten_friend_access_and_paginate",
+      "breakpoints": true
     }
   ]
 }

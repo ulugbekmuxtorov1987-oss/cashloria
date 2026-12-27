@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ const emptyQuiz = (i: number): QuizRow => ({
 });
 
 export function LessonEditor({ lessonId, onSaved }: { lessonId: string | "new"; onSaved: () => void }) {
+  const { localize, t } = useI18n();
   const [lesson, setLesson] = useState<LessonRow | null>(null);
   const [quiz, setQuiz] = useState<QuizRow[]>([]);
   const [sources, setSources] = useState<SourceRow[]>([]);
@@ -121,7 +123,7 @@ export function LessonEditor({ lessonId, onSaved }: { lessonId: string | "new"; 
     };
   }, [lessonId]);
 
-  if (!lesson) return <p className="text-sm text-muted-foreground">Loading lesson…</p>;
+  if (!lesson) return localize(<p className="text-sm text-muted-foreground">Loading lesson…</p>);
 
   function set<K extends keyof LessonRow>(key: K, value: LessonRow[K]) {
     setLesson((prev) => (prev ? { ...prev, [key]: value } : prev));
@@ -189,16 +191,16 @@ export function LessonEditor({ lessonId, onSaved }: { lessonId: string | "new"; 
       }
 
       setLesson({ ...lesson, id, status: payload.status });
-      toast.success(payload.status === "published" ? "Lesson published" : "Lesson saved");
+      toast.success(t(payload.status === "published" ? "Lesson published" : "Lesson saved"));
       onSaved();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save lesson");
+      toast.error(t(err instanceof Error ? err.message : "Could not save lesson"));
     } finally {
       setSaving(false);
     }
   }
 
-  return (
+  return localize((
     <div className="space-y-6">
       <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
         <h3 className="font-display text-lg font-bold">Lesson details</h3>
@@ -401,7 +403,7 @@ export function LessonEditor({ lessonId, onSaved }: { lessonId: string | "new"; 
         <span className="self-center text-sm text-muted-foreground">Status: {lesson.status}</span>
       </div>
     </div>
-  );
+  ));
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

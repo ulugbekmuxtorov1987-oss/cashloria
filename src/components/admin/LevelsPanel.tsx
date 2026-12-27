@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +19,7 @@ type LevelRow = {
 };
 
 export function LevelsPanel() {
+  const { localize, t } = useI18n();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Record<string, Partial<LevelRow>>>({});
 
@@ -49,7 +51,7 @@ export function LevelsPanel() {
     if (!patch) return;
     const { error } = await supabase.from("levels").update(patch).eq("id", l.id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t(error.message));
       return;
     }
     setDraft((prev) => {
@@ -57,7 +59,7 @@ export function LevelsPanel() {
       delete next[l.id];
       return next;
     });
-    toast.success("Level saved");
+    toast.success(t("Level saved"));
     void queryClient.invalidateQueries({ queryKey: ["admin-levels"] });
   }
 
@@ -72,23 +74,23 @@ export function LevelsPanel() {
       published: false,
     });
     if (error) {
-      toast.error(error.message);
+      toast.error(t(error.message));
       return;
     }
     void queryClient.invalidateQueries({ queryKey: ["admin-levels"] });
   }
 
   async function removeLevel(id: string) {
-    if (!window.confirm("Delete this level? Lessons stay but lose their level.")) return;
+    if (!window.confirm(t("Delete this level? Lessons stay but lose their level."))) return;
     const { error } = await supabase.from("levels").delete().eq("id", id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t(error.message));
       return;
     }
     void queryClient.invalidateQueries({ queryKey: ["admin-levels"] });
   }
 
-  return (
+  return localize((
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">Create levels, set their order and lock or publish them.</p>
@@ -160,7 +162,7 @@ export function LevelsPanel() {
         </section>
       ))}
     </div>
-  );
+  ));
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

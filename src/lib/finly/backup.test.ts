@@ -58,8 +58,7 @@ describe("parseBackup: valid backups", () => {
       achievements: ["first-lesson"],
       streak: { count: 3, best: 5, lastDay: "2026-10-19" },
       country: "UZ",
-      // Only English is selectable in Settings until translations ship, so imports always restore "en".
-      language: "en",
+      language: "ru",
     });
     expect(result.data.plan).toMatchObject({ goal: "debt", experience: "some", weeklyTarget: 3 });
   });

@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell, Disclaimer } from "@/components/finly/AppShell";
 import { ACHIEVEMENTS } from "@/lib/finly/achievements";
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/dashboard")({
       { property: "og:title", content: "Your Progress — Cashloria" },
       { property: "og:description", content: "XP, streaks, knowledge map and achievements." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Dashboard,
@@ -23,15 +26,16 @@ export const Route = createFileRoute("/dashboard")({
 
 function Dashboard() {
   const { state, stats, reset } = useProgress();
+  const { localize, t } = useI18n();
   const rank = rankFor(state.xp);
 
-  return (
+  return localize((
     <AppShell>
       <h1 className="font-display text-3xl font-extrabold">Your progress</h1>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card label="XP" value={String(state.xp)} />
-        <Card label="Streak" value={`🔥 ${state.streak.count} (best ${state.streak.best})`} />
+        <Card label="Streak" value={t(`🔥 ${state.streak.count} (best ${state.streak.best})`)} />
         <Card label="Lessons" value={`${stats.lessonsCompleted}/${stats.totalLessons}`} />
         <Card label="Accuracy" value={`${stats.accuracy}%`} />
       </div>
@@ -44,7 +48,7 @@ function Dashboard() {
           <div className="h-full rounded-full bg-primary" style={{ width: `${rank.percent}%` }} />
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          {rank.next ? `${rank.xpToNext} XP to ${rank.next}` : "Top rank reached"} · Level {rank.level} of{" "}
+          {rank.next ? t(`${rank.xpToNext} XP to ${rank.next}`) : t("Top rank reached")} · {t("Level")} {rank.level} {t("of")}{" "}
           {RANKS.length}
         </p>
       </section>
@@ -96,15 +100,16 @@ function Dashboard() {
       </button>
 
       <Disclaimer className="mt-8" />
-    </AppShell>
-  );
+      </AppShell>
+  ));
 }
 
 function Card({ label, value }: { label: string; value: string }) {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <div className="rounded-2xl border border-border bg-card p-5">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-xl font-bold">{value}</p>
     </div>
-  );
+  ));
 }

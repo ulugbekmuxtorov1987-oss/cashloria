@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +28,7 @@ const SUGGESTED: { key: string; label: string }[] = [
 ];
 
 export function ContentPanel() {
+  const { localize, t } = useI18n();
   const queryClient = useQueryClient();
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,17 +61,17 @@ export function ContentPanel() {
     };
     const { error } = await supabase.from("content_blocks").upsert(payload, { onConflict: "key" });
     if (error) {
-      toast.error(error.message);
+      toast.error(t(error.message));
       return;
     }
-    toast.success(status === "published" ? "Published" : "Draft saved");
+    toast.success(t(status === "published" ? "Published" : "Draft saved"));
     void queryClient.invalidateQueries({ queryKey: ["content-blocks"] });
     void load();
   }
 
-  if (loading) return <p className="text-sm text-muted-foreground">Loading content…</p>;
+  if (loading) return localize(<p className="text-sm text-muted-foreground">Loading content…</p>);
 
-  return (
+  return localize((
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
         Text you edit here appears on the public website. Drafts stay hidden until you publish them.
@@ -112,5 +114,5 @@ export function ContentPanel() {
         </section>
       ))}
     </div>
-  );
+  ));
 }

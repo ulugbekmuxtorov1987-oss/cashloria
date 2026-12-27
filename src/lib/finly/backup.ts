@@ -52,7 +52,7 @@ export function parseBackup(text: string): { ok: true; data: Backup; lessonCount
       achievements: strs(rawProgress["achievements"]),
       streak: { count: num(s["count"], 10000), best: num(s["best"], 10000), lastDay: typeof lastDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(lastDay) ? lastDay : null },
       country: COUNTRIES.find((c) => c === rawProgress["country"]) ?? "US",
-      language: "en",
+      language: rawProgress["language"] === "ru" ? "ru" : "en",
     };
   }
 

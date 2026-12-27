@@ -23,6 +23,7 @@ export type Database = {
           path: string | null
           visitor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -51,6 +52,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           id?: string
@@ -71,6 +73,46 @@ export type Database = {
         }
         Relationships: []
       }
+      friendships: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_sources: {
         Row: {
           id: string
@@ -81,6 +123,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           lesson_id: string
@@ -112,17 +155,17 @@ export type Database = {
       lessons: {
         Row: {
           category: string
-          challenge: Json
+          challenge: NonNullable<Json>
           created_at: string
           difficulty: string
           emoji: string
-          example: Json
-          explanation: Json
+          example: NonNullable<Json>
+          explanation: NonNullable<Json>
           id: string
           interactive: Json | null
           level_id: string | null
           minutes: number
-          recap: Json
+          recap: NonNullable<Json>
           slug: string
           sort_order: number
           status: string
@@ -131,19 +174,20 @@ export type Database = {
           updated_at: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           category?: string
-          challenge?: Json
+          challenge?: NonNullable<Json>
           created_at?: string
           difficulty?: string
           emoji?: string
-          example?: Json
-          explanation?: Json
+          example?: NonNullable<Json>
+          explanation?: NonNullable<Json>
           id?: string
           interactive?: Json | null
           level_id?: string | null
           minutes?: number
-          recap?: Json
+          recap?: NonNullable<Json>
           slug: string
           sort_order?: number
           status?: string
@@ -154,17 +198,17 @@ export type Database = {
         }
         Update: {
           category?: string
-          challenge?: Json
+          challenge?: NonNullable<Json>
           created_at?: string
           difficulty?: string
           emoji?: string
-          example?: Json
-          explanation?: Json
+          example?: NonNullable<Json>
+          explanation?: NonNullable<Json>
           id?: string
           interactive?: Json | null
           level_id?: string | null
           minutes?: number
-          recap?: Json
+          recap?: NonNullable<Json>
           slug?: string
           sort_order?: number
           status?: string
@@ -196,6 +240,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji?: string
@@ -230,7 +275,9 @@ export type Database = {
           full_name: string | null
           id: string
           language: string
+          username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -238,6 +285,7 @@ export type Database = {
           full_name?: string | null
           id: string
           language?: string
+          username?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -246,44 +294,46 @@ export type Database = {
           full_name?: string | null
           id?: string
           language?: string
+          username?: string | null
         }
         Relationships: []
       }
       quiz_questions: {
         Row: {
-          accepts: Json
+          accepts: NonNullable<Json>
           answer: string
           explanation: string
           id: string
           kind: string
           lesson_id: string
-          options: Json
+          options: NonNullable<Json>
           prompt: string
           sort_order: number
           type: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
-          accepts?: Json
+          accepts?: NonNullable<Json>
           answer?: string
           explanation?: string
           id?: string
           kind?: string
           lesson_id: string
-          options?: Json
+          options?: NonNullable<Json>
           prompt: string
           sort_order?: number
           type?: string
           xp?: number
         }
         Update: {
-          accepts?: Json
+          accepts?: NonNullable<Json>
           answer?: string
           explanation?: string
           id?: string
           kind?: string
           lesson_id?: string
-          options?: Json
+          options?: NonNullable<Json>
           prompt?: string
           sort_order?: number
           type?: string
@@ -305,7 +355,7 @@ export type Database = {
           avatar_url: string | null
           contact_email: string | null
           default_language: string
-          extra_links: Json
+          extra_links: NonNullable<Json>
           favicon_url: string | null
           ga_measurement_id: string | null
           id: number
@@ -319,12 +369,13 @@ export type Database = {
           telegram_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           avatar_url?: string | null
           contact_email?: string | null
           default_language?: string
-          extra_links?: Json
+          extra_links?: NonNullable<Json>
           favicon_url?: string | null
           ga_measurement_id?: string | null
           id?: number
@@ -343,7 +394,7 @@ export type Database = {
           avatar_url?: string | null
           contact_email?: string | null
           default_language?: string
-          extra_links?: Json
+          extra_links?: NonNullable<Json>
           favicon_url?: string | null
           ga_measurement_id?: string | null
           id?: number
@@ -361,40 +412,41 @@ export type Database = {
       }
       user_progress: {
         Row: {
-          achievements: Json
-          challenges: Json
+          achievements: NonNullable<Json>
+          challenges: NonNullable<Json>
           country: string
           created_at: string
-          favorites: Json
+          favorites: NonNullable<Json>
           language: string
-          lessons: Json
-          streak: Json
+          lessons: NonNullable<Json>
+          streak: NonNullable<Json>
           updated_at: string
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
-          achievements?: Json
-          challenges?: Json
+          achievements?: NonNullable<Json>
+          challenges?: NonNullable<Json>
           country?: string
           created_at?: string
-          favorites?: Json
+          favorites?: NonNullable<Json>
           language?: string
-          lessons?: Json
-          streak?: Json
+          lessons?: NonNullable<Json>
+          streak?: NonNullable<Json>
           updated_at?: string
           user_id: string
           xp?: number
         }
         Update: {
-          achievements?: Json
-          challenges?: Json
+          achievements?: NonNullable<Json>
+          challenges?: NonNullable<Json>
           country?: string
           created_at?: string
-          favorites?: Json
+          favorites?: NonNullable<Json>
           language?: string
-          lessons?: Json
-          streak?: Json
+          lessons?: NonNullable<Json>
+          streak?: NonNullable<Json>
           updated_at?: string
           user_id?: string
           xp?: number
@@ -408,6 +460,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -422,11 +475,41 @@ export type Database = {
         }
         Relationships: []
       }
+      username_login_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          window_started: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          key: string
+          window_started?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_started?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      consume_username_login_attempt: {
+        Args: { _key: string; _limit: number }
+        Returns: boolean
+      }
+      find_friend: {
+        Args: { _username: string }
+        Returns: {
+          user_id: string
+          username: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -434,6 +517,33 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_friendships: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+          username: string
+        }[]
+      }
+      my_friendships_page: {
+        Args: { _offset?: number }
+        Returns: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+          username: string
+        }[]
+      }
+      respond_friend_request: {
+        Args: { _action: string; _id: string }
+        Returns: undefined
+      }
+      send_friend_request: { Args: { _username: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

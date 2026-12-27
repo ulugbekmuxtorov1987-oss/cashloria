@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { Link } from "@tanstack/react-router";
 import { AccountMenu } from "@/components/finly/AccountMenu";
 import { BrandMark } from "@/components/finly/BrandMark";
@@ -12,13 +13,13 @@ import { safeEmail, safeHttpUrl } from "@/lib/finly/safe-url";
 
 
 const NAV = [
-  { to: "/", label: "Home", icon: House },
-  { to: "/learn", label: "Learn", icon: GraduationCap },
-  { to: "/plan", label: "My plan", icon: Target },
-  { to: "/simulators", label: "Simulators", icon: FlaskConical },
-  { to: "/tools", label: "Tools", icon: Calculator },
-  { to: "/library", label: "Library", icon: Library },
-  { to: "/dashboard", label: "Progress", icon: LayoutDashboard },
+  { to: "/", label: "Home", mobileLabel: "Home", icon: House },
+  { to: "/learn", label: "Learn", mobileLabel: "Lessons", icon: GraduationCap },
+  { to: "/plan", label: "My plan", mobileLabel: "Plan", icon: Target },
+  { to: "/simulators", label: "Simulators", mobileLabel: "Practice", icon: FlaskConical },
+  { to: "/tools", label: "Tools", mobileLabel: "Calc", icon: Calculator },
+  { to: "/library", label: "Library", mobileLabel: "Search", icon: Library },
+  { to: "/dashboard", label: "Progress", mobileLabel: "Progress", icon: LayoutDashboard },
 ] as const;
 
 const COUNTRIES: { code: CountryCode; label: string }[] = [
@@ -33,6 +34,7 @@ const LANGUAGES: { code: LanguageCode; label: string; ready: boolean }[] = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { localize, t } = useI18n();
   const { state, setCountry, setLanguage } = useProgress();
   const rank = rankFor(state.xp);
   const { data: settings } = useSiteSettings();
@@ -47,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return link.label && url ? [{ label: link.label, url }] : [];
   });
 
-  return (
+  return localize((
     <div className="flex min-h-screen flex-col bg-background">
       <SiteMeta />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
@@ -100,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div>
             <p className="flex items-center gap-2.5 font-display text-base font-bold">
               <BrandMark size={28} />
-              {siteName} — {settings?.site_description?.trim() || "learn money, one lesson a day"}
+              {siteName} — {t(settings?.site_description?.trim() || "learn money, one lesson a day")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {siteName} provides general educational information about personal finance. It is <strong>not</strong>{" "}
@@ -171,24 +173,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={item.to}
               to={item.to}
-              className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-semibold text-muted-foreground transition-colors"
+              className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] font-semibold text-muted-foreground transition-colors"
               activeProps={{ className: "bg-primary text-primary-foreground" }}
             >
               <item.icon className="h-5 w-5" />
-              {item.label}
+              <span className="max-w-full text-center leading-tight">{item.mobileLabel}</span>
             </Link>
           ))}
         </div>
       </nav>
     </div>
-  );
+  ));
 }
 
 export function Disclaimer({ className = "" }: { className?: string }) {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <p className={`flex gap-2 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground ${className}`}>
       <BookOpen className="mt-0.5 h-4 w-4 shrink-0" />
       <span>Educational information only — not personalized financial, investment, tax or legal advice.</span>
     </p>
-  );
+  ));
 }

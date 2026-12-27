@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/finly/i18n";
 import { useRef, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ function read(key: string) {
 }
 
 export function DataControls() {
+  const { localize, t } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ data: Backup; lessons: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function DataControls() {
     try {
       if (pending.data.progress) localStorage.setItem(BACKUP_KEYS.progress, JSON.stringify(pending.data.progress));
       if (pending.data.plan) localStorage.setItem(BACKUP_KEYS.plan, JSON.stringify(pending.data.plan));
-      toast.success("Backup restored. Reloading…");
+      toast.success(t("Backup restored. Reloading…"));
       setTimeout(() => window.location.reload(), 400);
     } catch {
       setError("Your browser blocked saving. Nothing was changed.");
@@ -48,7 +50,7 @@ export function DataControls() {
     setPending(null);
   }
 
-  return (
+  return localize((
     <section aria-labelledby="data-heading" className="rounded-lg border border-border bg-card p-5">
       <h2 id="data-heading" className="font-display text-lg font-bold">Your data</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
@@ -79,5 +81,5 @@ export function DataControls() {
         </AlertDialogContent>
       </AlertDialog>
     </section>
-  );
+  ));
 }

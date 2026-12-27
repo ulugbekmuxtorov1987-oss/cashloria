@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { AppShell, Disclaimer } from "@/components/finly/AppShell";
+import { useI18n } from "@/lib/finly/i18n";
 
 export type GuideLink =
   | { to: "/learn/$lessonId"; lessonId: string; label: string }
@@ -18,7 +19,8 @@ export function Guide({
   sections: GuideSection[];
   faqs: { q: string; a: string }[];
 }) {
-  return (
+  const { localize } = useI18n();
+  return localize((
     <AppShell>
       <article className="mx-auto max-w-3xl">
         <h1 className="font-display text-3xl font-extrabold md:text-4xl">{title}</h1>
@@ -83,5 +85,5 @@ export function Guide({
         <Disclaimer className="mt-8" />
       </article>
     </AppShell>
-  );
+  ));
 }
