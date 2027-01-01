@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Search, UserPlus, Users, Check, X } from "lucide-react";
 import { toast } from "sonner";
@@ -37,12 +37,17 @@ function FriendsPage() {
   const respond = useServerFn(respondFriendRequest);
   const qc = useQueryClient();
   const queryKey = ["friends", user.id];
-  const friends = useQuery({ queryKey, queryFn: () => load() });
+  const friends = useInfiniteQuery({
+    queryKey,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => load({ data: { offset: pageParam } }),
+    getNextPageParam: (page, _pages, offset) => page.length > 0 ? offset + page.length : undefined,
+  });
   const [username, setUsername] = useState("");
   const [result, setResult] = useState<{ user_id: string; username: string } | null>(null);
   const [searched, setSearched] = useState(false);
   const [busy, setBusy] = useState(false);
-  const rows = friends.data ?? [];
+  const rows = Array.from(new Map((friends.data?.pages.flat() ?? []).map(row => [row.id, row])).values());
   const existing = result ? rows.find(row => row.requester_id === result.user_id || row.recipient_id === result.user_id) : undefined;
 
   async function find(event: React.FormEvent) {
@@ -95,6 +100,8 @@ function FriendsPage() {
           </section>;
         })}
       </>}
+      {friends.hasNextPage && <Button variant="outline" disabled={friends.isFetchingNextPage || busy} onClick={() => void friends.fetchNextPage()}>{friends.isFetchingNextPage ? "Loading…" : "Load more"}</Button>}
+      {friends.isFetchNextPageError && <p role="alert">Could not load friends</p>}
     </div>
   </AppShell>);
 }

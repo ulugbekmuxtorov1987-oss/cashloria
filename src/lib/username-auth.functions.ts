@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, setResponseHeader } from "@tanstack/react-start/server";
-import { createClient } from "@supabase/supabase-js";
 import { usernameLoginSchema } from "./finly/username";
 
 /** Credential broker: emails never leave the server before the password is verified. */
@@ -26,7 +25,8 @@ export const signInWithUsername = createServerFn({ method: "POST" })
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     if (!url || !key) throw new Error("Sign-in is temporarily unavailable");
-    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    const { createPasswordClient } = await import("./username-auth.server");
+    const client = createPasswordClient(url, key);
     // Unknown usernames also go through Auth to avoid an account-existence shortcut.
     const result = await client.auth.signInWithPassword({ email: profile.data?.email ?? "unknown-user@invalid.example", password: data.password });
     if (result.error || !profile.data?.email || !result.data.session) throw new Error("Incorrect login or password, or email not confirmed.");
