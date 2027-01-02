@@ -1,8 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 /** Opaque publishable keys are API keys, not bearer JWTs. Matches generated Cloud clients. */
 export function createPasswordClient(url: string, key: string) {
-  return createClient(url, key, {
+  return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: {
       fetch: (input, init) => {

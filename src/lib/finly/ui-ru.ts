@@ -1,6 +1,7 @@
 /** English source copy is the stable key; authored content and identifiers are not rewritten. */
 export const UI_RU: Readonly<Record<string, string>> = {
   "Username": "Логин",
+  "This email address is not allowed. Placeholder, reserved, or mistyped domains such as example.com or gmai.com cannot receive email.": "Эта почта недоступна для регистрации. Укажите настоящий адрес и проверьте правильность домена.",
   "Username or email": "Логин или почта",
   "Save username": "Сохранить логин",
   "Username saved": "Логин сохранён",
@@ -14,6 +15,7 @@ export const UI_RU: Readonly<Record<string, string>> = {
   "Send reset link": "Отправить ссылку",
   "Back to sign in": "Вернуться ко входу",
   "Friends": "Друзья",
+  "Load more": "Показать ещё",
   "Find a friend": "Найти друга",
   "Friend's username": "Логин друга",
   "Add friend": "Добавить в друзья",

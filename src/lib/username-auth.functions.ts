@@ -20,15 +20,18 @@ export const signInWithUsername = createServerFn({ method: "POST" })
     ]);
     if (accountLimit.error || addressLimit.error) throw new Error("Sign-in is temporarily unavailable");
     if (!accountLimit.data || !addressLimit.data) throw new Error("Too many sign-in attempts. Try again in 15 minutes.");
-    const profile = await supabaseAdmin.from("profiles").select("email").eq("username", data.username).maybeSingle();
+    const profile = await supabaseAdmin.from("profiles").select("id").eq("username", data.username).maybeSingle();
     if (profile.error) throw new Error("Sign-in is temporarily unavailable");
+    const account = profile.data ? await supabaseAdmin.auth.admin.getUserById(profile.data.id) : null;
+    if (account?.error) throw new Error("Sign-in is temporarily unavailable");
+    const email = account?.data.user?.email;
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     if (!url || !key) throw new Error("Sign-in is temporarily unavailable");
     const { createPasswordClient } = await import("./username-auth.server");
     const client = createPasswordClient(url, key);
     // Unknown usernames also go through Auth to avoid an account-existence shortcut.
-    const result = await client.auth.signInWithPassword({ email: profile.data?.email ?? "unknown-user@invalid.example", password: data.password });
-    if (result.error || !profile.data?.email || !result.data.session) throw new Error("Incorrect login or password, or email not confirmed.");
+    const result = await client.auth.signInWithPassword({ email: email ?? "unknown-user@invalid.example", password: data.password });
+    if (result.error || !email || !result.data.session) throw new Error("Incorrect login or password, or email not confirmed.");
     return { access_token: result.data.session.access_token, refresh_token: result.data.session.refresh_token };
   });

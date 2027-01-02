@@ -1,40 +1,53 @@
-import { beforeAll, afterEach, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { beforeAll, afterAll, afterEach, describe, expect, it } from "vitest";
+import { type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { createPasswordClient } from "./username-auth.server";
 
-// Integration tests use only approved disposable auth-session users, through the Data API.
-// Run with FRIENDS_TEST_SESSION_A/B/C naming session JSON files, never real user credentials.
-const paths = ["A", "B", "C"].map(letter => process.env[`FRIENDS_TEST_SESSION_${letter}`]);
-const suite = paths.every(Boolean) ? describe : describe.skip;
+// Provision only disposable test accounts through Auth APIs and remove them by returned IDs.
+// No managed-table writes, role impersonation or real-user credentials are used.
+const suite = process.env["SUPABASE_URL"] && process.env["SUPABASE_PUBLISHABLE_KEY"] && process.env["SUPABASE_SERVICE_ROLE_KEY"] ? describe : describe.skip;
 suite("friendship access and username rules", () => {
   let a: SupabaseClient<Database>, b: SupabaseClient<Database>, c: SupabaseClient<Database>, anon: SupabaseClient<Database>;
-  let alice = "", bob = "", aliceUsername = "", bobUsername = "", createdRequest: string | null = null;
+  let alice = "", bob = "", charlie = "", aliceUsername = "", bobUsername = "", createdRequest: string | null = null;
+  const disposableIds: string[] = [];
   beforeAll(async () => {
     const url = process.env["SUPABASE_URL"], key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     if (!url || !key) throw new Error("Cloud test configuration missing");
+    const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+    if (!secret) throw new Error("Test provisioning unavailable");
+    const admin = createPasswordClient(url, secret);
     const clients: SupabaseClient<Database>[] = [];
-    for (const path of paths) {
-      if (!path) throw new Error("Disposable test sessions required");
-      const saved = JSON.parse(readFileSync(path, "utf8")) as { session: { access_token: string } };
-      const client = createClient<Database>(url, key, { global: { headers: { Authorization: `Bearer ${saved.session.access_token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
-      const verified = await client.auth.getUser(saved.session.access_token);
-      if (!verified.data.user?.email?.startsWith("agent-test+")) throw new Error("Refusing to modify a non-test account");
+    for (let index = 0; index < 3; index++) {
+      const email = `agent-test+${crypto.randomUUID()}@example.com`;
+      const password = `T-${crypto.randomUUID()}!`;
+      const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      if (!created.data.user) throw new Error("Could not provision disposable test account");
+      disposableIds.push(created.data.user.id);
+      const client = createPasswordClient(url, key);
+      if ((await client.auth.signInWithPassword({ email, password })).error) throw new Error("Could not sign in disposable account");
       clients.push(client);
     }
     const first = clients[0], second = clients[1], third = clients[2];
     if (!first || !second || !third) throw new Error("Three disposable clients required");
     a = first; b = second; c = third;
-    anon = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    anon = createPasswordClient(url, key);
     const pa = await a.from("profiles").select("id,username").single();
     const pb = await b.from("profiles").select("id,username").single();
-    if (!pa.data || !pb.data) throw new Error("Test profiles missing");
+    const pc = await c.from("profiles").select("id").single();
+    if (!pa.data || !pb.data || !pc.data) throw new Error("Test profiles missing");
+    charlie = pc.data.id;
     alice = pa.data.id; bob = pb.data.id;
     aliceUsername = pa.data.username ?? `test_a_${crypto.randomUUID().slice(0,8)}`;
     bobUsername = pb.data.username ?? `test_b_${crypto.randomUUID().slice(0,8)}`;
     if (!pa.data.username) expect((await a.from("profiles").update({ username: aliceUsername }).eq("id",alice)).error).toBeNull();
     if (!pb.data.username) expect((await b.from("profiles").update({ username: bobUsername }).eq("id",bob)).error).toBeNull();
-  });
+  }, 30000);
+  afterAll(async () => {
+    const url = process.env["SUPABASE_URL"], secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+    if (!url || !secret) return;
+    const admin = createPasswordClient(url, secret);
+    for (const id of disposableIds) expect((await admin.auth.admin.deleteUser(id)).error).toBeNull();
+  }, 30000);
   afterEach(async () => {
     if (createdRequest) {
       await a.rpc("respond_friend_request", { _id: createdRequest, _action: "remove" });
@@ -49,7 +62,7 @@ suite("friendship access and username rules", () => {
     return result.data;
   }
   it("one username cannot belong to two accounts, including uppercase duplicates", async () => {
-    const result = await c.from("profiles").update({ username: aliceUsername.toUpperCase() });
+    const result = await c.from("profiles").update({ username: aliceUsername.toUpperCase() }).eq("id",charlie);
     expect(result.error?.code).toBe("23505");
   });
   it("a saved username cannot be changed", async () => {
